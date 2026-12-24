@@ -3,12 +3,12 @@ package app.cl0udly.data
 import java.io.File
 
 /**
- * Skills that come with the app, the same three as on the phone: 3D sites, websites, web animation. Each is copied
+ * Skills that come with the app, the same as on the phone. Each is copied
  * once into OpenCode's skills folder; a later version replaces it only while it is still as the app left it, so a
  * skill you edited stays yours, and one you deleted doesn't come back.
  */
 object BuiltinSkills {
-    private val names = listOf("3d-website", "website", "web-animation", "past-chats")
+    private val names = listOf("3d-website", "website", "web-animation", "past-chats", "fix-and-extend")
 
     fun seed(configDir: File) {
         val dir = File(configDir, "skills").also { it.mkdirs() }

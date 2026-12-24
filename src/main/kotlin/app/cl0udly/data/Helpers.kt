@@ -272,7 +272,7 @@ object Helpers {
             }
         }
         runCatching { Graph.api.patchGlobalConfig(patch) }.onSuccess { prefs.helperApplied = names.joinToString("\n") }
-            .onFailure { Graph.hub.toasts.tryEmit("Could not update helpers: ${it.message}") }
+            .onFailure { if (it !is kotlinx.coroutines.CancellationException) Graph.hub.toasts.tryEmit("Could not update helpers: ${it.message}") }
         writeTeam()
         writeSettings()
     }

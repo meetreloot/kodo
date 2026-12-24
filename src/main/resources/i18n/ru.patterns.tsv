@@ -228,3 +228,4 @@ Loading the skill (.*)	Берёт скилл $1
 Thought for (\d+) s	Думал $1 с
 Exit code (-?\d+)	Код выхода $1
 (\d+) s	$1 с
+The model isn't answering, switched to (.+)	Модель не отвечает, переключил на $1

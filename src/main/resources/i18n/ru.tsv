@@ -2505,3 +2505,7 @@ Built-in skills for websites, 3D and web animation, and one that reads your past
 Limits of ChatGPT, Claude and Copilot for the model in use	Лимиты ChatGPT, Claude и Copilot для выбранной модели
 Chess with the cloud, simpler settings and menus, a welcome on first launch	Шахматы с облачком, проще настройки и меню, приветствие при первом запуске
 Fixed: replies that never started, chats that vanished after a slow answer, files lost on edit and retry, long chats that stopped, Stop that didn't react at once	Исправлено: ответы, которые не начинались, чаты, пропадавшие после медленного ответа, файлы, терявшиеся при правке и повторе, длинные чаты, которые останавливались, «Стоп», который срабатывал не сразу
+OpenCode's settings had a mistake. It's fixed, the server starts again	В настройках OpenCode была ошибка. Она исправлена, сервер запускается снова
+A helper's file was broken. It's set aside, the server starts again	Файл помощника был испорчен. Он отложен в сторону, сервер запускается снова
+The chat database was damaged. The server starts with a new one, the old one is kept	База чатов повреждена. Сервер запускается с новой, старая сохранена
+The disk is full. Download caches are cleared, the server starts again	На диске кончилось место. Кеш загрузок очищен, сервер запускается снова

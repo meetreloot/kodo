@@ -16,10 +16,16 @@ object Limits {
     /** Whether an error is about a used-up allowance rather than something broken. */
     fun isLimit(name: String?, message: String): Boolean = re.containsMatchIn(message) || name?.contains("RateLimit", true) == true
 
+    /**
+     * Whether a free model that is being retried should be left for another: at once when its allowance is used up,
+     * after the third try when it just doesn't answer. OpenCode itself keeps trying the same one for hours.
+     */
+    fun leave(message: String, attempt: Int): Boolean = attempt >= 3 || isLimit(null, message)
+
     /** Another free model to go on with, never the current one; the same provider first; [avoid] skips a provider whose allowance is gone. */
-    fun nextFree(avoid: String? = null): Pick? {
+    fun nextFree(avoid: String? = null, tried: Set<String> = emptySet()): Pick? {
         val p = Graph.prefs
-        return Graph.hub.picks.filter { it.provider.id != avoid && it.provider.id != FreeModels.POLLINATIONS_ID && !(it.provider.id == p.providerId && it.model.id == p.modelId) && Helpers.cost(it) == "free" }
+        return Graph.hub.picks.filter { it.provider.id != avoid && it.provider.id != FreeModels.POLLINATIONS_ID && !(it.provider.id == p.providerId && it.model.id == p.modelId) && Helpers.cost(it) == "free" && "${it.provider.id}/${it.model.id}" !in tried }
             .sortedByDescending { it.provider.id == p.providerId }.firstOrNull()
     }
 

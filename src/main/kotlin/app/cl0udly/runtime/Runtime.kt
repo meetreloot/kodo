@@ -56,6 +56,64 @@ class RuntimeController(private val prefs: Prefs, private val scope: CoroutineSc
     val previous get() = File(home, "prev/" + app.cl0udly.data.Os.ocExe).takeIf { it.canExecute() }?.let { runCatching { File(home, "prev/VERSION").readText().trim() }.getOrNull() ?: OC_VERSION } // i18n-ignore
     val folder: File get() = home
 
+    /** What the app repaired by itself, in the same log as the server's own lines. */
+    private fun note(s: String) { runCatching { log.appendText(s + "\n") } }
+    private val medic = Medic(Paths.opencodeConfig, File(home, "data/opencode"), File(home, "settings-that-work"), ::File, ::note)
+    @Volatile private var healedAt = 0L
+    /** The server goes down because the app wants it to (a repair): it starts again at once. */
+    @Volatile private var planned = false
+    private val healing = kotlinx.coroutines.sync.Mutex()
+
+    fun settingsWork() = medic.works(now = true)
+
+    private fun tell(cure: Medic.Cure) {
+        Graph.hub.toasts.tryEmit(app.cl0udly.data.I18n.t(when (cure) {
+            Medic.Cure.Settings -> "OpenCode's settings had a mistake. It's fixed, the server starts again"
+            Medic.Cure.Helper -> "A helper's file was broken. It's set aside, the server starts again"
+            Medic.Cure.Database -> "The chat database was damaged. The server starts with a new one, the old one is kept"
+            Medic.Cure.Space -> "The disk is full. Download caches are cleared, the server starts again"
+            Medic.Cure.None -> return
+        }))
+    }
+
+    /**
+     * The server runs but answers every request with "the settings are wrong" ([body]). Takes the mistake out and
+     * restarts it, since it remembers the bad settings until then. [asked]: when the failed request went out; one
+     * from before the last repair complains about what is already fixed. True when it is worth asking again.
+     */
+    suspend fun heal(body: String, asked: Long): Boolean = withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
+        healing.lock()
+        try {
+            if (asked < healedAt) return@withContext true
+            val p = process ?: return@withContext false
+            // a reply that still runs is not cut off for this
+            if (Graph.hub.statuses.isNotEmpty()) return@withContext false
+            val cure = medic.answer(body)
+            if (cure == Medic.Cure.None) return@withContext false
+            tell(cure)
+            planned = true
+            state.value = RuntimeState.Starting
+            p.destroy(); if (!p.waitFor(4, java.util.concurrent.TimeUnit.SECONDS)) p.destroyForcibly()
+            healedAt = System.currentTimeMillis()
+            withTimeoutOrNull(120_000) { state.first { it is RuntimeState.Running } } != null
+        } finally { healing.unlock() }
+    }
+
+    /** An empty file here asks the app to have the server reread its settings (the fix-and-extend skill). */
+    private val reload = File(Paths.data, "reload")
+
+    private suspend fun listen() {
+        while (true) {
+            delay(3_000)
+            if (!reload.isFile || Graph.api.busy) continue
+            reload.delete()
+            note("Reading the settings again") // i18n-ignore
+            runCatching { Graph.api.disposeAll() }
+            runCatching { Graph.api.config() }
+            runCatching { Graph.hub.loadModels() }
+        }
+    }
+
     fun start() {
         if (watch?.isActive == true) return
         stopping = false
@@ -77,13 +135,35 @@ class RuntimeController(private val prefs: Prefs, private val scope: CoroutineSc
             var fails = 0
             while (isActive && !stopping) {
                 state.value = RuntimeState.Starting
+                medic.starting()
+                val from = log.length()
                 val p = try { spawn() } catch (e: Exception) { state.value = RuntimeState.Failed(e.message ?: "Could not start"); return@launch }
                 process = p
                 val version = waitReady(p)
-                if (version != null) { state.value = RuntimeState.Running(version); pause = 1000L; fails = 0 } else fails++
+                if (version != null) { 
+                    state.value = RuntimeState.Running(version); pause = 1000L; fails = 0
+                    // asked once: when it can read its settings they are kept, when it can't, the request itself heals them
+                    scope.launch(Dispatchers.IO) { runCatching { Graph.api.config() }.onSuccess { medic.works() } }
+                } else fails++
+                val ears = scope.launch(Dispatchers.IO) { listen() }
                 runCatching { p.waitFor() }
+                ears.cancel()
                 process = null
                 if (stopping) break
+                if (planned) { planned = false; continue }
+                // it said what's wrong: that is repaired, and it starts again without a pause
+                if (version == null) {
+                    val said = runCatching { log.readText().let { if (it.length > from) it.substring(from.toInt().coerceAtMost(it.length)) else it.takeLast(8_000) } }.getOrDefault("")
+                    val cure = medic.treat(said.lines().take(400))
+                    if (cure == Medic.Cure.Space) File(home, "cache").listFiles()?.forEach { it.deleteRecursively() }
+                    if (cure != Medic.Cure.None) { tell(cure); fails = 0; continue }
+                    // it doesn't say why: what it downloaded for itself goes (it comes back), then the program itself is checked
+                    if (fails == 1) File(home, "cache/opencode").deleteRecursively()
+                    if (fails == 2 && runCatching { cli("--version") }.getOrNull()?.let { it.first == 0 && Regex("\\d+\\.\\d+").containsMatchIn(it.second) } != true) {
+                        note("OpenCode itself is damaged, downloading it again") // i18n-ignore
+                        runCatching { install() }.onFailure { note("Medic: ${it.message}") } // i18n-ignore
+                    }
+                }
                 // it never came up three times in a row: restarting forever only hides the reason, so stop and say it
                 if (fails >= 3) { state.value = RuntimeState.Failed(failureReason()); return@launch }
                 state.value = RuntimeState.Failed("The server stopped, restarting…")
@@ -195,6 +275,7 @@ class RuntimeController(private val prefs: Prefs, private val scope: CoroutineSc
         // two minutes by default: a long build or unpacking was cut off midway
         pb.environment()["OPENCODE_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS"] = "900000"
         // the past-chats skill reads old chats through the server's own API
+        pb.environment()["CL0UDLY_RELOAD"] = reload.absolutePath
         pb.environment()["OPENCODE_URL"] = "http://127.0.0.1:${prefs.serverPort}"
         // its own config, keys and history: the OpenCode 2 installed on this PC keeps its files apart
         listOf("XDG_CONFIG_HOME" to "config", "XDG_DATA_HOME" to "data", "XDG_STATE_HOME" to "state", "XDG_CACHE_HOME" to "cache").forEach { (k, d) ->

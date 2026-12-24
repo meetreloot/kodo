@@ -314,7 +314,7 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
                 val was = statuses[id]
                 if (t == "idle") statuses.remove(id) else statuses[id] = t
                 if (t == "retry") retryNote[id] = st.str("message") ?: "Retrying…" else retryNote.remove(id)
-                if (t == "retry" && st.str("message")?.contains("Free usage", true) == true) fallToFree(id)
+                if (t == "retry" && Limits.leave(st.str("message").orEmpty(), st.str("attempt")?.toIntOrNull() ?: 1)) hop(id)
                 if (t == "idle" && was != null && !stoppedByHand(id)) { reacted(id); finished.tryEmit(id) }
             }
             "session.idle" -> p.str("sessionID")?.let { id -> if (statuses.remove(id) != null && !stoppedByHand(id)) { reacted(id); finished.tryEmit(id); Sounds.play(Sounds.S.Done); Limits.checkSpending() } }
@@ -368,24 +368,43 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
             app.cl0udly.ui.cloud.MascotSignals.outcome = app.cl0udly.ui.cloud.Outcome(ok = true, sessionId = id)
     }
 
-    /** Zen's free tier is capped: go on with a free model of another provider and send the last message again (like the phone). */
-    private fun fallToFree(id: String) {
-        if (switching) return
+    /** Free models already tried for the last message of a chat ("provider/model"). */
+    private val hopped = HashMap<String, Set<String>>()
+
+    /**
+     * A free OpenCode model hit its limit or doesn't answer: the task goes on with another free one, four at most
+     * per message of yours (like the phone). What the agent has already done stays: then it is told to continue, and
+     * only a message nothing was done for is sent again. A model you pay for is never swapped.
+     */
+    private fun hop(id: String) {
+        val cur = prefs.providerId + "/" + prefs.modelId
+        if (switching || prefs.providerId != "opencode" || all[id]?.parentID?.isNotBlank() == true || MegaSearch.isMega(id)) return
+        if (picks.firstOrNull { it.provider.id == prefs.providerId && it.model.id == prefs.modelId }?.let { Helpers.cost(it) } != "free") return
+        val tried = hopped[id].orEmpty() + cur
+        if (tried.size > 4) return
         switching = true
         scope.launch {
             try {
                 val c = chat(id)
-                val last = c.messages.lastOrNull { it.info.isUser } ?: return@launch
+                val at = c.messages.indexOfLast { it.info.isUser }
+                val last = c.messages.getOrNull(at) ?: return@launch
+                // the chat still runs on a model you have already switched away from: your choice wins
+                last.info.modelName?.let { if (it != prefs.modelId) return@launch }
                 val text = last.parts.filter { it.type == "text" && it.raw.str("synthetic") != "true" }.joinToString("\n") { it.text }
-                if (text.isBlank()) return@launch
+                val worked = c.messages.drop(at + 1).any { m -> m.parts.any { it.type == "tool" || it.type == "text" && it.text.isNotBlank() } }
                 // with no other free model the retry card stays and offers the ways out
-                val next = Limits.nextFree(avoid = prefs.providerId) ?: return@launch
+                val next = Limits.nextFree(tried = tried) ?: return@launch
                 abortAndWait(id)
                 prefs.providerId = next.provider.id; prefs.modelId = next.model.id; prefs.variant = ""
-                toasts.tryEmit("OpenCode Zen's free limit is used up, switched to ${next.label}")
-                runCatching { api.revert(id, all[id]?.directory, last.id) }
-                c.truncateFrom(last.id)
-                send(id, text, keep = filesOf(last))
+                toasts.tryEmit(I18n.t("The model isn't answering, switched to ${next.label}"))
+                hopped[id] = tried
+                if (worked || text.isBlank()) send(id, I18n.t("Continue from where you stopped."), internal = true)
+                else {
+                    val files = filesOf(last)
+                    runCatching { api.revert(id, all[id]?.directory, last.id) }
+                    c.truncateFrom(last.id)
+                    send(id, text, internal = true, keep = files)
+                }
             } catch (e: Exception) {
                 toasts.tryEmit(e.message ?: "Could not switch the model")
             } finally { switching = false }
@@ -412,7 +431,7 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
     suspend fun send(id: String, text: String, files: List<String> = emptyList(), internal: Boolean = false, keep: List<JsonObject> = emptyList()) {
         // a new message makes an undo final (OpenCode drops the reverted messages then)
         Rewind.undone.remove(id)
-        if (!internal) { resent.remove(id); ChatModels.sent(id); continued.remove(id); shrunk.remove(id) }
+        if (!internal) { resent.remove(id); ChatModels.sent(id); continued.remove(id); shrunk.remove(id); hopped.remove(id) }
         if (chat(id).messages.lastOrNull { !it.info.isUser }?.info?.let { it.isSummary && it.error != null } == true) dropFailedSummary(id)
         val typed = text
         stalled.remove(id)
@@ -493,7 +512,7 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
                 if (mega?.model != null) null else prefs.variant.ifBlank { null }, system,
             )
             pick?.let { prefs.useModel(it.key) }
-            if (!internal || id in resent) {
+            if (!internal || id in resent || id in hopped) {
                 val replies = c.messages.count { !it.info.isUser }
                 scope.launch { watchStart(id, replies, typed, files, keep) }
             }

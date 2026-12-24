@@ -228,3 +228,4 @@ Loading the skill (.*)	Carregando a skill $1
 Thought for (\d+) s	Pensou por $1 s
 Exit code (-?\d+)	Código de saída $1
 (\d+) s	$1 s
+The model isn't answering, switched to (.+)	O modelo não está respondendo, mudei para $1
