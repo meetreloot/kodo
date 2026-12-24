@@ -102,6 +102,21 @@ class RuntimeController(private val prefs: Prefs, private val scope: CoroutineSc
     /** An empty file here asks the app to have the server reread its settings (the fix-and-extend skill). */
     private val reload = File(Paths.data, "reload")
 
+    /** What the server wrote to its log since [from] bytes (the start; a log that grew too big begins anew). */
+    private fun said(from: Long): String = runCatching {
+        java.io.RandomAccessFile(log, "r").use { f ->
+            f.seek(if (f.length() >= from) from else 0)
+            ByteArray(minOf(f.length() - f.filePointer, 64_000).toInt()).also { f.readFully(it) }.decodeToString()
+        }
+    }.getOrDefault("")
+
+    /** While the server is on its way up a request can only get lost: waits for it, two minutes at most. */
+    suspend fun whenUp() {
+        // the app has just opened and the server is about to be started
+        if (state.value is RuntimeState.Idle && !stopping) withTimeoutOrNull(3_000) { state.first { it !is RuntimeState.Idle } }
+        if (state.value is RuntimeState.Starting) withTimeoutOrNull(120_000) { state.first { it !is RuntimeState.Starting } }
+    }
+
     private suspend fun listen() {
         while (true) {
             delay(3_000)
@@ -139,7 +154,7 @@ class RuntimeController(private val prefs: Prefs, private val scope: CoroutineSc
                 val from = log.length()
                 val p = try { spawn() } catch (e: Exception) { state.value = RuntimeState.Failed(e.message ?: "Could not start"); return@launch }
                 process = p
-                val version = waitReady(p)
+                val version = waitReady(p, from)
                 if (version != null) { 
                     state.value = RuntimeState.Running(version); pause = 1000L; fails = 0
                     // asked once: when it can read its settings they are kept, when it can't, the request itself heals them
@@ -153,8 +168,7 @@ class RuntimeController(private val prefs: Prefs, private val scope: CoroutineSc
                 if (planned) { planned = false; continue }
                 // it said what's wrong: that is repaired, and it starts again without a pause
                 if (version == null) {
-                    val said = runCatching { log.readText().let { if (it.length > from) it.substring(from.toInt().coerceAtMost(it.length)) else it.takeLast(8_000) } }.getOrDefault("")
-                    val cure = medic.treat(said.lines().take(400))
+                    val cure = medic.treat(said(from).lines().take(400))
                     if (cure == Medic.Cure.Space) File(home, "cache").listFiles()?.forEach { it.deleteRecursively() }
                     if (cure != Medic.Cure.None) { tell(cure); fails = 0; continue }
                     // it doesn't say why: what it downloaded for itself goes (it comes back), then the program itself is checked
@@ -303,8 +317,12 @@ class RuntimeController(private val prefs: Prefs, private val scope: CoroutineSc
      * binary unpacks, the antivirus scans it); giving up after 30 s left the app on "Starting…" with the server
      * up behind it.
      */
-    private suspend fun waitReady(p: Process): String? {
+    private suspend fun waitReady(p: Process, from: Long): String? {
         var n = 0
+        // OpenCode opens its port a moment before it listens there, and a request sent into that gap is never answered:
+        // nothing is asked until its log says it is ready
+        while (p.isAlive && n++ < 1200 && !said(from).contains("server listening on")) delay(25)
+        n = 0
         while (p.isAlive) {
             runCatching { Graph.api.healthVersionOrThrow() }.getOrNull()?.let { return it }
             delay(if (n++ < 150) 200 else 1000)

@@ -31,6 +31,9 @@ data class Pick(val provider: ProviderInfo, val model: ModelInfo) {
     val label get() = model.name.ifBlank { model.id }
 }
 
+/** How long a free model may stay silent before the next one is asked. */
+private val SILENCE = System.getProperty("cl0udly.silence")?.toLongOrNull() ?: 90_000L
+
 /**
  * Everything the screens read: sessions, what each one is doing, open chats, requests from the agent
  * and models. All of it is Compose state changed on the UI thread (events are collected there).
@@ -372,6 +375,21 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
     private val hopped = HashMap<String, Set<String>>()
 
     /**
+     * The model took the message and says nothing at all: no error, no retry, only the dots. A minute and a half
+     * without a single word, thought or step from a free one, and the next gets its turn (like the phone).
+     */
+    private suspend fun watchSilence(id: String, repliesBefore: Int) {
+        val sent = chat(id).messages.lastOrNull { it.info.isUser }?.info?.time?.created
+        kotlinx.coroutines.delay(SILENCE)
+        val c = chat(id)
+        if (statuses[id] != "busy" || permissions.any { it.sessionID == id } || questions.any { it.sessionID == id }) return
+        // another message went out since: that one has a watch of its own
+        if (sent != null && (c.messages.lastOrNull { it.info.isUser }?.info?.time?.created ?: 0) > sent + 5_000) return
+        val said = c.messages.filter { !it.info.isUser }.drop(repliesBefore).any { m -> m.parts.any { it.type == "tool" || it.text.isNotBlank() } }
+        if (!said) hop(id)
+    }
+
+    /**
      * A free OpenCode model hit its limit or doesn't answer: the task goes on with another free one, four at most
      * per message of yours (like the phone). What the agent has already done stays: then it is told to continue, and
      * only a message nothing was done for is sent again. A model you pay for is never swapped.
@@ -515,6 +533,7 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
             if (!internal || id in resent || id in hopped) {
                 val replies = c.messages.count { !it.info.isUser }
                 scope.launch { watchStart(id, replies, typed, files, keep) }
+                scope.launch { watchSilence(id, replies) }
             }
         } catch (e: Exception) {
             c.dropLocal(local); statuses.remove(id)

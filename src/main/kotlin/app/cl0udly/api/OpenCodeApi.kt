@@ -125,6 +125,7 @@ class OpenCodeApi(private val prefs: Prefs) {
     private suspend fun once(method: String, path: String, query: Map<String, String?>, body: JsonElement?, limit: Long): JsonElement? {
         val rb = body?.let { OcJson.encodeToString(JsonElement.serializer(), it).toRequestBody(jsonType) }
             ?: if (method == "GET" || method == "DELETE" && body == null) null else "{}".toRequestBody(jsonType)
+        if (Graph.prefs.remoteUrl.isBlank()) Graph.runtime.whenUp()
         val req = request(path, query).method(method, rb).build()
         return patientHttp.newCall(req).read(limit) { r ->
             if (!r.isSuccessful) {
