@@ -229,3 +229,6 @@ Thought for (\d+) s	Pensou por $1 s
 Exit code (-?\d+)	Código de saída $1
 (\d+) s	$1 s
 The model isn't answering, switched to (.+)	O modelo não está respondendo, mudei para $1
+(.+) isn't available in your country, switched to (.+)	$1 não está disponível no seu país: mudei para $2
+(\d+) players	$1 músicos
+(\d+) of (\d+) done	$1 de $2 prontos

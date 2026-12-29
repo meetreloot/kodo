@@ -122,6 +122,7 @@ fun ChatScreen(id: String) {
     // the room under a just-sent message (see the list below): its item and where it rests, for the follow loop
     val roomAt = remember(id) { androidx.compose.runtime.mutableIntStateOf(-1) }
     val roomTop = remember(id) { androidx.compose.runtime.mutableIntStateOf(0) }
+    val roomPx = remember(id) { androidx.compose.runtime.mutableIntStateOf(0) }
     val atBottom by remember { derivedStateOf { list.layoutInfo.visibleItemsInfo.lastOrNull()?.index?.let { it >= list.layoutInfo.totalItemsCount - 2 } ?: true } }
     // at the very bottom it follows the reply as it grows (every frame, so the typed-out text too);
     // scrolled up to read, it stays put and a "down" button shows
@@ -144,8 +145,13 @@ fun ChatScreen(id: String) {
         snapshotFlow { list.isScrollInProgress }.collect { if (!it && !auto) stick = !list.canScrollForward || (list.lastScrolledForward && nearEnd()) }
     }
     LaunchedEffect(id) {
+        var over = 0
         while (true) {
             withFrameNanos { }
+            // the end can need more than the room left once the players' row has taken some: then it is followed after
+            // all, or that row covers the last lines
+            val end = list.layoutInfo.visibleItemsInfo.lastOrNull()
+            over = if (end != null && end.index == list.layoutInfo.totalItemsCount - 1 && end.size > roomPx.intValue + 1) over + 1 else 0
             if (stick && list.canScrollForward) {
                 auto = true
                 runCatching {
@@ -153,7 +159,7 @@ fun ChatScreen(id: String) {
                     val last = info.visibleItemsInfo.lastOrNull()
                     // room under a just-sent message: the reply grows into it, so hold that message near the top and
                     // don't chase the end. The room is measured a frame late; chasing it moved the chat up and back on every line.
-                    val held = info.visibleItemsInfo.firstOrNull { it.index == roomAt.intValue }
+                    val held = if (over < 8) info.visibleItemsInfo.firstOrNull { it.index == roomAt.intValue } else null
                     if (held != null) { val d = held.offset - roomTop.intValue; if (d > 0) list.scrollBy(maxOf(2f, d * 0.4f).coerceAtMost(d.toFloat())) }
                     // a new message or two just came in below: glide down to them; far away (an old chat): straight there
                     if (held != null) Unit
@@ -212,7 +218,7 @@ fun ChatScreen(id: String) {
         else hub.undoFrom(id, m)
     } }
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalUriHandler provides links) {
-    BoxWithConstraints(Modifier.fillMaxSize().fileDrop()) {
+    BoxWithConstraints(Modifier.fillMaxSize().chatPicture().fileDrop()) {
         val col = minOf(if (Graph.prefs.transcriptWidth == "wide") 1240.dp else M.column, maxWidth - 64.dp)
         // the messages run under the input, which floats over them half see-through: no edge the text
         // stops at, and the padding keeps the last line clear of it
@@ -247,7 +253,7 @@ fun ChatScreen(id: String) {
                     }
                 }
                 androidx.compose.runtime.SideEffect {
-                    roomAt.intValue = if (room > 0) chat.messages.indexOfLast { it.info.isUser } + 1 else -1
+                    roomPx.intValue = room; roomAt.intValue = if (room > 0) chat.messages.indexOfLast { it.info.isUser } + 1 else -1
                     roomTop.intValue = with(dens) { (32.dp + megaBand).roundToPx() }
                 }
                 SelectionContainer {
@@ -323,8 +329,7 @@ fun ChatScreen(id: String) {
                 HelperClouds(id)
                 // the message went out but the agent never started on it
                 Graph.hub.stalled[id]?.let { st -> if (!busy) StallCard(st, onAgain = {
-                    Graph.hub.stalled.remove(id)
-                    Graph.scope.launch { Graph.hub.send(id, st.text, st.files, keep = st.keep) }
+                    Graph.scope.launch { Graph.hub.sendAgain(id, st) }
                 }, onHide = { Graph.hub.stalled.remove(id) }) }
                 // the agent's plan, right over the input while it works
                 // the plan was written after the last message of yours: it is this reply's, done or not
@@ -347,17 +352,46 @@ fun ChatScreen(id: String) {
                         PermissionPanel(perm, agent?.let(Helpers::label) ?: if (perm.sessionID != id) Helpers.label(null) else null, agent.orEmpty())
                     }
                     question != null -> QuestionPanel(question)
-                    else -> Composer(big = false, busy = busy,
+                    else -> {
+                    QueueCard(id)
+                    Composer(big = false, busy = busy, busyChoice = !megaLive && editing == null,
                         // the work is done: the cloud offers what could come next, one click sends it
                         offers = remember(chat.messages.lastOrNull()?.info, chat.messages.lastOrNull()?.parts?.size, editing) {
                             chat.messages.lastOrNull()?.takeIf { Graph.prefs.nextSteps && editing == null && !it.info.isUser && it.info.time.completed != null && it.info.errorName == null }
                                 ?.let { r -> NextSteps.of(r.parts.filter { it.type == "text" }.joinToString("\n\n") { it.text }) }.orEmpty()
                         },
-                        onSend = { t, files -> val e = editing; editing = null; if (e != null) hub.edit(id, e, t) else Graph.scope.launchIt { hub.send(id, t, files) } }, onStop = { if (megaLive) app.cl0udly.data.MegaSearch.finish(id, "the user stopped it") else hub.stop(id) }, placeholder = if (megaLive) "Add a hint while it searches" else if (busy) "Change something on the way" else "Reply to cl0udly", draftKey = id, floating = true, directory = hub.session(id)?.directory)
+                        onSend = { t, files -> val e = editing; editing = null; if (e != null) hub.edit(id, e, t)
+                            else if (busy && !megaLive && Graph.prefs.busySend == "queue") hub.enqueue(id, t, files)
+                            else if (busy && !megaLive && Graph.prefs.busySend == "stop") hub.sendInstead(id, t, files)
+                            else Graph.scope.launchIt { hub.send(id, t, files) } }, onStop = { if (megaLive) app.cl0udly.data.MegaSearch.finish(id, "the user stopped it") else hub.stop(id) }, placeholder = if (megaLive) "Add a hint while it searches" else if (busy) "Change something on the way" else "Reply to cl0udly", draftKey = id, floating = true, directory = hub.session(id)?.directory)
+                    }
                 }
             }
         }
     }
+    }
+}
+
+/** The messages that wait for the task to end. A click takes one back into the input, the cross drops it. */
+@Composable
+private fun QueueCard(id: String) {
+    val hub = Graph.hub
+    val list = hub.queue.waiting[id] ?: return
+    val held = id in hub.queue.held
+    val c = Oc.c
+    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(Oc.round(12.dp)).background(c.surface).border(1.dp, c.border, Oc.round(12.dp)).padding(4.dp)) {
+        list.forEachIndexed { i, m ->
+            Row(Modifier.fillMaxWidth().hoverTap(Oc.round(8.dp)) {
+                hub.unqueue(id, m); Draft.add(m.files)
+                ComposerPrefill.text = listOf(Graph.prefs.draft(id).trim(), m.text).filter { it.isNotBlank() }.joinToString("\n")
+            }.padding(start = 10.dp, end = 2.dp, top = 2.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Ic.Clock, 15.dp, c.textDim)
+                Spacer(Modifier.width(10.dp))
+                Txt(m.text.ifBlank { m.files.joinToString(", ") { it.substringAfterLast('/') } }.replace('\n', ' '), size = 14.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                if (held && i == 0) Txt("Send now", Modifier.hoverTap(Oc.round(8.dp)) { hub.releaseQueue(id) }.padding(horizontal = 10.dp, vertical = 6.dp), size = 14.sp, color = c.text)
+                Box(Modifier.size(30.dp).hoverTap(Oc.round(8.dp)) { hub.unqueue(id, m) }, contentAlignment = Alignment.Center) { Icon(Ic.Close, 14.dp, c.textDim) }
+            }
+        }
     }
 }
 
@@ -447,10 +481,22 @@ internal fun AssistantMessage(m: ChatMessage) {
                 is Group.Steps -> Steps(g.parts, live && m.info.sessionID in Graph.hub.statuses)
                 is Group.Remember -> RememberCard(g.part)
                 is Group.App -> AppSettingsCard(g.parts)
+                // all the helpers of a reply share one score, where the first of them came in: a reply is several messages here
+                is Group.Played -> {
+                    val all = Graph.hub.chat(m.info.sessionID).messages
+                    val at = all.indexOfFirst { it.key == m.key }
+                    val turn = if (at < 0) listOf(m) else all.subList(0, at).takeLastWhile { !it.info.isUser } + all.drop(at).takeWhile { !it.info.isUser }
+                    val played = turn.flatMap { it.parts.filter(::isPlayed) }
+                    if (played.firstOrNull()?.id == g.part.id) ScoreCard(m.info.sessionID, played, m.info.sessionID in Graph.hub.statuses && turn.last().key == all.lastOrNull()?.key)
+                }
+                is Group.Picture -> g.part.raw.obj("state")?.obj("metadata")?.str("filePath")?.let { ChatImage(it) }
+                    ?: Txt(if (live) "Drawing a picture" else "The picture wasn't finished", size = 14.sp, color = Oc.c.textDim)
             }
         }
         m.info.errorMessage?.takeIf { m.info.errorName != "MessageAbortedError" }?.let {
-            if (app.cl0udly.data.Limits.isLimit(m.info.errorName, it)) LimitCard(it, m.info.sessionID)
+            val at = m.info.providerID ?: m.info.model?.providerID
+            val why = app.cl0udly.data.Refusal.of(it, at == "opencode" && (m.info.modelID ?: m.info.model?.model).orEmpty().let { id -> id.endsWith("-free") || id == "big-pickle" })
+            if (why in setOf(app.cl0udly.data.Refusal.Kind.Paid, app.cl0udly.data.Refusal.Kind.NoFree, app.cl0udly.data.Refusal.Kind.Region, app.cl0udly.data.Refusal.Kind.Gone) || app.cl0udly.data.Limits.isLimit(m.info.errorName, it)) LimitCard(it, m.info.sessionID, why, at)
             else ErrorCard(m.info.errorName, it, m.info.sessionID, (m.info.providerID ?: m.info.model?.providerID)?.let { pr -> (m.info.modelID ?: m.info.model?.model)?.let { md -> "$pr/$md" } })
         }
         val text = NextSteps.strip(groups.filterIsInstance<Group.Text>().joinToString("\n\n") { it.text })
@@ -570,6 +616,10 @@ private sealed interface Group {
     data class Text(val text: String) : Group
     data class Steps(val parts: List<Part>) : Group
     data class Remember(val part: Part) : Group
+    /** Made by generate_image, shown from its file. */
+    data class Picture(val part: Part) : Group
+    /** A part handed to a helper: it goes into the reply's score (ScoreCard). */
+    data class Played(val part: Part) : Group
     /** Settings the agent changed or showed, one after another: one card. */
     data class App(val parts: List<Part>) : Group
 }
@@ -583,6 +633,8 @@ private fun group(parts: List<Part>): List<Group> {
             "text" -> if (p.text.isNotBlank()) { flush(); out.add(Group.Text(p.text)) }
             "reasoning" -> if (p.text.isNotBlank()) steps.add(p)
             "tool" -> if (p.raw.str("tool") == "remember") { flush(); out.add(Group.Remember(p)) }
+                else if (p.raw.str("tool") == "generate_image" && p.raw.obj("state")?.str("status") != "error") { flush(); out.add(Group.Picture(p)) }
+                else if (isPlayed(p)) { flush(); if (out.lastOrNull() !is Group.Played) out.add(Group.Played(p)) }
                 else if (isAppRow(p)) { flush(); (out.lastOrNull() as? Group.App)?.let { g -> out[out.lastIndex] = Group.App(g.parts + p) } ?: out.add(Group.App(listOf(p))) }
                 else steps.add(p)
         }
@@ -702,8 +754,8 @@ private fun OutcomeNote(id: String, busy: Boolean) {
 private fun planWritten(chat: app.cl0udly.data.Chat): Boolean =
     chat.messages.takeLastWhile { !it.info.isUser }.any { m -> m.parts.any { it.type == "tool" && it.raw.str("tool") == "todowrite" } }
 
-/** Such a plan with something to show: it stands in the chat while the agent works. */
-private fun planFresh(chat: app.cl0udly.data.Chat): Boolean = planWritten(chat) && chat.todos.count { it.status != "cancelled" } >= 2
+/** Such a plan with something to show: it stands in the chat while the agent works, unless the one line was chosen. */
+private fun planFresh(chat: app.cl0udly.data.Chat): Boolean = Graph.prefs.planPlace != "line" && planWritten(chat) && chat.todos.count { it.status != "cancelled" } >= 2
 
 private fun workOf(last: ChatMessage?, id: String): Work {
     val running = last?.takeIf { !it.info.isUser }?.parts?.lastOrNull { it.type == "tool" && it.status in setOf("running", "pending") }
@@ -964,14 +1016,28 @@ private fun ErrorCard(name: String?, message: String, sessionId: String, modelKe
 }
 
 @Composable
-private fun LimitCard(message: String, sessionId: String) {
+private fun LimitCard(message: String, sessionId: String, why: app.cl0udly.data.Refusal.Kind, provider: String?) {
     val c = Oc.c
     val scope = rememberCoroutineScope()
     val next = remember { app.cl0udly.data.Limits.nextFree() }
     var details by remember { mutableStateOf(false) }
     Column(Modifier.widthIn(max = 560.dp).clip(Oc.round(12.dp)).background(c.surface).border(1.dp, c.border, Oc.round(12.dp)).padding(16.dp)) {
-        Txt("This model's limit is used up for now", size = 15.sp, weight = FontWeight.Medium)
-        Txt("Free models have their own daily allowance on OpenCode's side. Another model usually still works, and this one comes back later.", size = 14.sp, color = c.textDim, modifier = Modifier.padding(top = 6.dp))
+        Txt(when (why) {
+            app.cl0udly.data.Refusal.Kind.Paid -> "This model costs money"
+            app.cl0udly.data.Refusal.Kind.NoFree -> "Your key has no free use of this model"
+            app.cl0udly.data.Refusal.Kind.KeyLimit -> "Your key's limit is used up"
+            app.cl0udly.data.Refusal.Kind.Region -> "This model isn't available in your country"
+            app.cl0udly.data.Refusal.Kind.Gone -> "This model was switched off"
+            else -> "This model's limit is used up for now"
+        }, size = 15.sp, weight = FontWeight.Medium)
+        Txt(when (why) {
+            app.cl0udly.data.Refusal.Kind.Paid -> app.cl0udly.data.I18n.t("There is no money for it on your account:") + " " + (Graph.hub.picks.firstOrNull { it.provider.id == provider }?.provider?.name ?: provider ?: "OpenCode") + ". " + app.cl0udly.data.I18n.t("Add some there, or go on with a free model.")
+            app.cl0udly.data.Refusal.Kind.NoFree -> "Google gives this one only to keys with billing turned on. Its smaller models, the ones with Flash in the name, usually have free requests."
+            app.cl0udly.data.Refusal.Kind.KeyLimit -> "The provider counts requests for your key and stopped for now. It comes back later by itself; another model goes on right away."
+            app.cl0udly.data.Refusal.Kind.Region -> "Its provider doesn't serve it where you are. Pick another one."
+            app.cl0udly.data.Refusal.Kind.Gone -> "Its provider no longer runs it. Pick another one."
+            else -> "Free models have their own daily allowance on OpenCode's side. Another model usually still works, and this one comes back later."
+        }, size = 14.sp, color = c.textDim, modifier = Modifier.padding(top = 6.dp))
         Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             if (next != null) Button("Go on with ${next.label}") {
                 val p = Graph.prefs

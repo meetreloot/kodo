@@ -308,7 +308,7 @@ private fun Sidebar() {
                         pushStyle(androidx.compose.ui.text.SpanStyle(color = Oc.c.textDim.copy(alpha = 0.55f))); append("y"); pop()
                     },
                     Modifier.padding(start = 12.dp, top = 6.dp, bottom = 14.dp), color = Oc.c.text, fontSize = 24.sp,
-                    fontFamily = app.cl0udly.ui.theme.MarkFamily, letterSpacing = (-0.03).em,
+                    fontFamily = app.cl0udly.ui.theme.MarkFamily, letterSpacing = app.cl0udly.ui.theme.MarkTracking.em,
                 )
                 Row(
                     Modifier.fillMaxWidth().height(44.dp).clip(CircleShape).background(Oc.c.text).hoverTap(CircleShape) { Nav.go(Screen.Home) }.padding(horizontal = 16.dp),

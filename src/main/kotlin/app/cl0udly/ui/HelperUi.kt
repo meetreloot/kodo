@@ -71,6 +71,7 @@ import androidx.compose.ui.util.lerp
 import app.cl0udly.Graph
 import app.cl0udly.api.Part
 import app.cl0udly.api.PermissionReq
+import app.cl0udly.api.long
 import app.cl0udly.api.obj
 import app.cl0udly.api.str
 import app.cl0udly.data.Helpers
@@ -93,6 +94,8 @@ data class HelperRun(
     val status: String,
     val childId: String?,
     val permission: PermissionReq?,
+    val start: Long? = null,
+    val end: Long? = null,
 ) {
     val label get() = Helpers.label(agent)
 }
@@ -123,6 +126,8 @@ fun helperRuns(sessionId: String): List<HelperRun> {
             },
             childId = child,
             permission = own ?: inside,
+            start = state?.obj("time")?.long("start"),
+            end = state?.obj("time")?.long("end"),
         )
     }
 }
@@ -137,22 +142,30 @@ object HelperView {
 
 /**
  * The little clouds above the field, one per helper. A working one bobs and blinks, one that waits
- * for an OK pulses in the accent, a finished one wears a check. A click opens its card.
+ * for an OK pulses in the accent. A click opens its card.
  */
 @Composable
 fun HelperClouds(sessionId: String) {
-    val runs = helperRuns(sessionId)
-    // your sub-agents wait here too: each one that's on and not busy right now sits as a still cloud
-    @Suppress("UNUSED_VARIABLE") val added = app.cl0udly.data.Helpers.justAdded
-    val busy = runs.filter { it.status == "working" || it.status == "asking" }.map { it.agent }.toSet()
-    val team = app.cl0udly.data.Helpers.chosen().filter { app.cl0udly.data.Helpers.nameOf(it) !in busy }
+    // only those at work: the ones that finished are in the score, in the reply itself
+    val live = Graph.hub.statuses.containsKey(sessionId)
+    val all = helperRuns(sessionId)
+    val runs = all.filter { it.status == "asking" || live && it.status == "working" }
+    // a player you have just added flies in once
+    val team = app.cl0udly.data.Helpers.chosen().filter { it.key == app.cl0udly.data.Helpers.justAdded }
     if (runs.isEmpty() && team.isEmpty()) return
-    // the chat used to show through the clouds and mix with their names: a soft fade behind the row, no edge
-    val bg = Oc.c.bg
-    Row(Modifier.fillMaxWidth().drawBehind { drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(0f to bg.copy(alpha = 0f), 0.45f to bg.copy(alpha = 0.85f), 1f to bg.copy(alpha = 0.92f))) }.padding(bottom = 8.dp, start = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
-        runs.takeLast(8).forEach { r -> key(r.callId) { HelperCloud(sessionId, r, variantOf(runs, r)) } }
+    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp, start = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+        runs.takeLast(8).forEach { r -> key(r.callId) { HelperCloud(sessionId, r, variantOf(all, r)) } }
         team.forEach { p -> key("team-" + p.key) { TeamCloud(p) } }
     }
+}
+
+/** Players hover over the chat with nothing behind them: each drifts a little up and down at a pace of its own. */
+@Composable
+private fun Modifier.hovering(key: String): Modifier {
+    val seed = key.hashCode() and 0x7fffffff
+    val t = rememberInfiniteTransition(label = "hover")
+    val y = t.animateFloat(-1f, 1f, infiniteRepeatable(tween(1500 + seed % 5 * 170, easing = androidx.compose.animation.core.EaseInOutSine), RepeatMode.Reverse), label = "hover")
+    return graphicsLayer { translationY = y.value * 2.dp.toPx() }
 }
 
 /** A sub-agent at rest. A new one flies in from above and lands with a little bounce; hover says who it is. */
@@ -167,14 +180,14 @@ private fun TeamCloud(p: app.cl0udly.data.Pick) {
     }
     val (name, role) = h.meta(p.key)
     Column(
-        Modifier.graphicsLayer { translationY = -drop.value * 260.dp.toPx(); alpha = 1f - drop.value * 0.6f; val s = 1f + drop.value * 0.5f; scaleX = s; scaleY = s }
-            .hoverTap(Oc.round(10.dp)) { Graph.hub.toasts.tryEmit(name.ifBlank { p.label } + (if (role.isNotBlank()) ": $role" else "") + ", " + p.label) }
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+        Modifier.hovering(p.key).graphicsLayer { translationY = -drop.value * 260.dp.toPx(); alpha = 1f - drop.value * 0.6f; val s = 1f + drop.value * 0.5f; scaleX = s; scaleY = s }
+            .clip(Oc.round(14.dp)).hoverTap(Oc.round(14.dp)) { Graph.hub.toasts.tryEmit(name.ifBlank { p.label } + (if (role.isNotBlank()) ": $role" else "") + ", " + p.label) }
+            .padding(horizontal = 8.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        HelperGlyph("idle", 34.dp, h.nameOf(p))
-        Spacer(Modifier.height(4.dp))
-        Txt(short(name.ifBlank { p.label }), size = 11.sp, color = c.textDim, maxLines = 1, raw = true)
+        HelperGlyph("idle", 26.dp, h.nameOf(p))
+        Spacer(Modifier.height(3.dp))
+        Txt(short(name.ifBlank { p.label }), size = 10.5.sp, color = c.textDim, maxLines = 1, raw = true)
     }
 }
 
@@ -186,15 +199,15 @@ private fun HelperCloud(sessionId: String, r: HelperRun, variant: Int) {
     LaunchedEffect(Unit) { appear.animateTo(1f, tween(160, easing = FastOutSlowInEasing)) }
     val open = HelperView.callId == r.callId
     Column(
-        Modifier.graphicsLayer { alpha = appear.value * (if (open) 0f else 1f); val s = 0.6f + 0.4f * appear.value; scaleX = s; scaleY = s }
+        Modifier.hovering(r.callId).graphicsLayer { alpha = appear.value * (if (open) 0f else 1f); val s = 0.6f + 0.4f * appear.value; scaleX = s; scaleY = s }
             .onGloballyPositioned { bounds = it.boundsInWindow() }
-            .hoverTap(Oc.round(10.dp)) { HelperView.open(sessionId, r.callId, bounds) }
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .clip(Oc.round(14.dp)).hoverTap(Oc.round(14.dp)) { HelperView.open(sessionId, r.callId, bounds) }
+            .padding(horizontal = 8.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        HelperGlyph(r.status, 34.dp, r.agent, variant)
-        Spacer(Modifier.height(4.dp))
-        Txt(short(r.label) + if (variant > 0) " ${variant + 1}" else "", size = 11.sp, color = if (r.status == "asking") c.accent else c.textDim, maxLines = 1)
+        HelperGlyph(r.status, 26.dp, r.agent, variant)
+        Spacer(Modifier.height(3.dp))
+        Txt(short(r.label) + if (variant > 0) " ${variant + 1}" else "", size = 10.5.sp, color = if (r.status == "asking") c.accent else c.textDim, maxLines = 1)
     }
 }
 
@@ -209,7 +222,7 @@ private fun HelperCloud(sessionId: String, r: HelperRun, variant: Int) {
 fun HelperGlyph(status: String, size: Dp, key: String = "", variant: Int = 0) {
     val c = Oc.c
     val seed = (key.hashCode() and 0x7fffffff) + variant * 3
-    val tint = HELPER_TINTS[seed % HELPER_TINTS.size]
+    val tint = helperTint(key, variant)
     val t = rememberInfiniteTransition(label = "helper")
     val look by t.animateFloat(-1f, 1f, infiniteRepeatable(tween(1100 + seed % 5 * 160, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "look")
     val blink by t.animateFloat(0f, 1f, infiniteRepeatable(androidx.compose.animation.core.keyframes { val d = 3300 + seed % 7 * 340; durationMillis = d; 0f at 0; 0f at d - 250; 1f at d - 180; 1f at d - 100; 0f at d - 30 }), label = "blink")
@@ -373,6 +386,12 @@ private val HELPER_TINTS = listOf(
     Color(0xFFA3E4EC) to Color(0xFF73B6BF),
     Color(0xFFE6DCCB) to Color(0xFFB8AD9B),
 )
+
+/** A helper's body color and its darker step. The ready players have one each, so no two of them look the same. */
+internal fun helperTint(key: String, variant: Int = 0): Pair<Color, Color> {
+    val at = Helpers.READY.indexOfFirst { it.agent == key }
+    return HELPER_TINTS[(if (at >= 0) at + variant * 3 else (key.hashCode() and 0x7fffffff) + variant * 3) % HELPER_TINTS.size]
+}
 
 /** Which of the same model's helpers in this chat [r] is: 0 for the first, 1 for the second… */
 internal fun variantOf(runs: List<HelperRun>, r: HelperRun) = runs.filter { it.agent == r.agent }.indexOfFirst { it.callId == r.callId }.coerceAtLeast(0)

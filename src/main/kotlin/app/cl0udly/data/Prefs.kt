@@ -46,9 +46,8 @@ class Prefs(private val file: File = File(Paths.config, "prefs.json")) {
         if ("introSeen" in values && "welcomeSeen" !in values) values["welcomeSeen"] = "true" // i18n-ignore
         // only cl0udly's own looks stay: one borrowed from another app reads as cl0udly
         values["edition"]?.let { if (it != "cloud" && it != "graphite") values["edition"] = "cloud" }
-        // the chat background and quick replies are gone: drop what they kept, once
-        listOf("chatBackground", "chatBgDim", "quickPhrases", "quickOn", "reflectPeriod").filter { it in values }.takeIf { it.isNotEmpty() }?.let { gone -> // i18n-ignore
-            values["chatBackground"]?.takeIf { it.isNotBlank() }?.let { runCatching { File(it).delete() } }
+        // quick replies are gone: drop what they kept, once
+        listOf("quickPhrases", "quickOn", "reflectPeriod").filter { it in values }.takeIf { it.isNotEmpty() }?.let { gone -> // i18n-ignore
             gone.forEach { values.remove(it) }; save()
         }
     }
@@ -120,6 +119,10 @@ class Prefs(private val file: File = File(Paths.config, "prefs.json")) {
     var lineSpacing by str("")
     /** Space between messages: "" normal, compact or roomy. */
     var chatDensity by str("")
+    /** The user's picture behind the chat: a file of ours in the data folder, see ChatPicture. */
+    var chatBackground by str("")
+    /** How much the page colour covers it, percent. */
+    var chatBgDim by str("70")
     var textSize by str("default")
     /** Snow, frost and the New Year countdown, 1 December to 15 January. */
     var winter by flag(true)
@@ -137,6 +140,9 @@ class Prefs(private val file: File = File(Paths.config, "prefs.json")) {
     var plusStyle by str("popover")                 // popover (short, the rest under More) | full
     var nextSteps by flag(true)                     // the cloud offers what to do next after finished work
     var replyFiles by flag(true)                    // "Files · 3" under a reply that changed files
+    var busySend by str("steer")                   // a message sent while it works: steer | queue | stop (BusySend)
+    var queuedTexts by str("")                     // messages waiting for their turn, kept over a restart
+    var planPlace by str("chat")                    // chat: the whole plan in the chat | line: one line above the input
     var composerChips by flag(true)                 // folder · branch above the input in Code
     var micHold by flag(true)                       // hold the mic to dictate, let go to insert
     var searchProjects by flag(true)
@@ -282,6 +288,10 @@ class Prefs(private val file: File = File(Paths.config, "prefs.json")) {
     var helperModels by str("")
     /** Of those, the ones that help without asking first. */
     var helperAlways by str("")
+    /** The orchestra: cl0udly conducts, with three players ready on the chat's own model (Helpers.READY). */
+    var orchestra by flag(false)
+    /** Every helper starts without asking. */
+    var helperFreely by flag(false)
     /** Subagent names last written to the server's config, to turn off the ones dropped since. */
     var helperApplied by str("")
     var helperParallel by str("3")
@@ -292,6 +302,8 @@ class Prefs(private val file: File = File(Paths.config, "prefs.json")) {
     /** Brief replies and a check of every step, from the cl0udly-brain plugin. */
     var brainStyle by flag(true)
     /** Tool output longer than this many characters is cut to its head and tail; 0 keeps it whole. */
+    var commandMinutes by str("10")
+    var pictures by str("free") // who draws for generate_image: free, google, openai, openrouter or off
     var brainPrune by str("8000")
 
     // memory (Settings → Memory)

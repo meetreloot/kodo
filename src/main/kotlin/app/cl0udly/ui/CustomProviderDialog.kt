@@ -60,7 +60,7 @@ fun CustomProviderDialog(pollinations: Boolean, onDone: () -> Unit) {
                 .verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Txt(if (pollinations) "Pollinations key" else "Your own server", size = 18.sp, weight = FontWeight.SemiBold, family = Oc.heading)
+            Txt(if (pollinations) "Pollinations key" else "Custom provider", size = 18.sp, weight = FontWeight.SemiBold, family = Oc.heading)
             if (pollinations) {
                 Txt("Without a key Pollinations now takes only short prompts, shorter than OpenCode's own. With a key from enter.pollinations.ai it works again; requests are paid from your Pollinations balance.", size = 14.sp, color = c.textDim, lineHeight = 20.sp)
                 Txt("Get a key", Modifier.hoverTap(Oc.round(6.dp)) { Nav.openUrl("https://enter.pollinations.ai/keys") }.padding(4.dp), size = 14.sp, color = c.link)
@@ -68,7 +68,7 @@ fun CustomProviderDialog(pollinations: Boolean, onDone: () -> Unit) {
                 Segmented(Kind.entries.map { it.name to it.title.substringBefore('-') }, kind.name) { kind = Kind.valueOf(it); looked = false; found.clear() }
                 Txt(kind.hint, size = 13.sp, color = c.textDim)
                 Field(name, { name = it }, "Name, e.g. Home server", box, size = 14)
-                Field(url, { url = it; looked = false }, if (kind == Kind.Ollama) "localhost:11434" else "https://my-server.example/v1", box, size = 14)
+                Field(url, { url = it; looked = false }, when (kind) { Kind.Ollama -> "localhost:11434"; Kind.Anthropic -> "https://my-server.example/anthropic"; else -> "https://my-server.example/v1" }, box, size = 14)
             }
             Field(key, { key = it; looked = false }, if (pollinations) "sk_…" else "API key (leave empty if none)", box, size = 14, mask = true)
             Button(if (busy) "Asking the server…" else "Find models", primary = false) {

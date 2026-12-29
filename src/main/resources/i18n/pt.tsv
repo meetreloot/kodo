@@ -156,7 +156,7 @@ Files the agent makes show as cards you can open or save to Downloads	Os arquivo
 First launch of the day	Primeira abertura do dia
 Five more minutes…	Só mais cinco minutos…
 Fix	Corrigir
-Flat panels and Inter, like the desktop app	Painéis planos e Inter, como no app para desktop
+Flat panels and typ0, like the desktop app	Painéis planos e typ0, como no app para desktop
 Forecast for today:	Previsão do tempo:
 For example: Researcher (reads the code and finds what to change), Coder (makes the change), Reviewer (checks it and runs the tests).	Por exemplo: Pesquisador (lê o código e descobre o que mudar), Programador (faz a mudança), Revisor (verifica e executa os testes).
 Fork	Fork
@@ -2461,7 +2461,7 @@ Find in chat	Buscar no chat
 Nothing	Nada
 Couldn't save the chat	Não foi possível salvar o chat
 Chats, files and keys are kept on this computer. A message goes straight to the provider of the model you picked. We see none of it.	Chats, arquivos e chaves ficam neste computador. A mensagem vai direto ao provedor do modelo que você escolheu. Não vemos nada disso.
-cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). The fonts Inter, Source Serif 4, Red Hat Display and JetBrains Mono are under the SIL Open Font License.	O cl0udly é software livre sob a GNU GPL, versão 3 ou posterior. Vem sem garantia. Cliente não oficial do OpenCode (MIT). As fontes Inter, Source Serif 4, Red Hat Display e JetBrains Mono estão sob a SIL Open Font License.
+cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). The fonts typ0, Source Serif 4 and JetBrains Mono are under the SIL Open Font License.	O cl0udly é software livre sob a GNU GPL, versão 3 ou posterior. Vem sem garantia. Cliente não oficial do OpenCode (MIT). As fontes typ0, Source Serif 4 e JetBrains Mono estão sob a SIL Open Font License.
 cl0udly will open by itself each time you log in.	O cl0udly vai abrir sozinho sempre que você entrar no sistema.
 On the phone	No celular
 created a file	criou um arquivo
@@ -2509,3 +2509,78 @@ OpenCode's settings had a mistake. It's fixed, the server starts again	As config
 A helper's file was broken. It's set aside, the server starts again	O arquivo de um ajudante estava com defeito. Foi separado, o servidor está reiniciando
 The chat database was damaged. The server starts with a new one, the old one is kept	O banco de dados das conversas estava danificado. O servidor começa com um novo, o antigo foi guardado
 The disk is full. Download caches are cleared, the server starts again	O disco está cheio. O cache de downloads foi limpo, o servidor está reiniciando
+Time limit for commands	Limite de tempo dos comandos
+The last reply is still stopping. Try again in a moment.	A última resposta ainda está parando. Tente de novo em instantes.
+The server refused the key	O servidor recusou a chave
+Custom provider	Provedor personalizado
+2 min	2 min
+10 min	10 min
+30 min	30 min
+Stops a command that hangs.	Para um comando travado.
+Any OpenAI or Anthropic compatible API, Ollama, your own server.	Qualquer API compatível com OpenAI ou Anthropic, Ollama, seu servidor.
+Chat background	Fundo do chat
+Behind the messages in every chat	Atrás das mensagens em todos os chats
+Dim the chat background	Suavizar o fundo do chat
+Can you read this?	Dá para ler isto?
+If not, dim the picture a bit more.	Se não, suavize mais a imagem.
+Small grey text looks like this.	O texto pequeno e cinza fica assim.
+This picture can't be opened	Não foi possível abrir esta imagem
+Steps while it works	Etapas durante o trabalho
+The whole list in the chat	A lista inteira no chat
+One line above the input	Uma linha acima do campo
+Add now	Adicionar já
+When done	Ao terminar
+Stop and send	Parar e enviar
+A message sent while it works	Mensagem enviada durante o trabalho
+Goes in while it works	Entra durante o trabalho
+Waits until it is done	Espera até terminar
+Stops it and goes in	Interrompe e é enviada
+Send now	Enviar agora
+Every picture will spend money from your key.	Cada imagem vai gastar dinheiro da sua chave.
+Pictures	Imagens
+This model costs money	Este modelo é pago
+Your key has no free use of this model	Sua chave não tem uso grátis deste modelo
+Your key's limit is used up	O limite da sua chave acabou
+This model was switched off	Este modelo foi desligado
+There is no money for it on your account:	Não há saldo para ele na sua conta:
+Add some there, or go on with a free model.	Adicione saldo lá ou siga com um modelo grátis.
+Google gives this one only to keys with billing turned on. Its smaller models, the ones with Flash in the name, usually have free requests.	O Google só libera este para chaves com cobrança ativada. Os modelos menores, com Flash no nome, costumam ter pedidos grátis.
+The provider counts requests for your key and stopped for now. It comes back later by itself; another model goes on right away.	O provedor conta os pedidos da sua chave e parou por enquanto. Depois volta sozinho; outro modelo continua na hora.
+Its provider no longer runs it. Pick another one.	O provedor não o mantém mais. Escolha outro.
+Drawing a picture	Desenhando uma imagem
+The picture wasn't finished	A imagem não foi terminada
+Pollinations draws them, without an account and one at a time. It gets the description of the picture.	O Pollinations desenha, sem conta e uma por vez. Ele recebe a descrição da imagem.
+The agent doesn't make pictures.	O agente não cria imagens.
+Drawn with your key from Providers. Each picture costs money there.	Desenha com sua chave de Provedores. Cada imagem custa dinheiro lá.
+Who draws them	Quem desenha
+This model isn't available in your country	Este modelo não está disponível no seu país
+Its provider doesn't serve it where you are. Pick another one.	O provedor não o oferece onde você está. Escolha outro.
+Orchestra	Orquestra
+Solo	Solo
+Scout	Batedor
+Builder	Construtor
+Checker	Revisor
+Reads the code and the web, finds what matters and reports it	Lê o código e a web, encontra o que importa e relata
+Makes the change: writes and edits the files	Faz a mudança: escreve e edita os arquivos
+Checks the work, runs it and the tests, lists what is wrong	Confere o trabalho, executa e roda os testes, lista o que está errado
+1 player	1 músico
+Add a player	Adicionar um músico
+Start without asking	Começar sem perguntar
+Players on another model begin at once. Paid models spend your money	Músicos em outro modelo começam na hora. Modelos pagos gastam seu dinheiro
+One agent does everything, step after step.	Um agente faz tudo, passo a passo.
+cl0udly conducts: it splits a big task, the players work side by side, then the work is checked and put together. Small tasks it does alone.	O cl0udly rege: divide uma tarefa grande, os músicos trabalham lado a lado, depois tudo é conferido e reunido. As pequenas ele faz sozinho.
+Scout, Builder and Checker on the chat's model	Batedor, construtor e revisor no modelo do chat
+How cl0udly works, alone or with players. Each plays its own part and reports back; the score in the chat shows who worked and when.	Como o cl0udly trabalha, sozinho ou com músicos. Cada um toca a sua parte e relata; a partitura no chat mostra quem trabalhou e quando.
+Cut to its beginning and end; the full text goes to a file it can read in parts. Saves tokens.	Ficam o começo e o fim; o texto completo vai para um arquivo que o agente lê em partes. Economiza tokens.
+Could not update helpers	Não foi possível atualizar os músicos
+New is paper and ink; Classic is the night sky with pixel clouds.	Novo é papel e tinta; Clássico é o céu noturno com nuvens de pixel.
+Ctrl+= and Ctrl+− change it from anywhere.	Ctrl+= e Ctrl+− mudam isso de qualquer lugar.
+OpenCode reaches the models. Free ones from OpenCode Zen work without a key; others need the provider's API key.	O OpenCode acessa os modelos. Os gratuitos do OpenCode Zen funcionam sem chave; os outros precisam da chave de API do provedor.
+Comma-separated ids; empty counts everything.	IDs separados por vírgula; vazio conta tudo.
+Remembered notes go with every message; off means nothing is read or saved.	As notas lembradas vão com cada mensagem; desligado, nada é lido nem salvo.
+An orchestra: a big task is split between the Scout, the Builder and the Checker, and the score in the chat shows who worked and when. Settings, Orchestra	Orquestra: uma tarefa grande é dividida entre o Batedor, o Construtor e o Revisor, e a partitura no chat mostra quem trabalhou e quando. Configurações, Orquestra
+Pictures: ask for a photo, a logo or a wallpaper and it appears in the chat, for free	Imagens: peça uma foto, um logotipo ou um papel de parede e ela aparece no chat, de graça
+A message sent while it works can wait its turn, go in now, or stop the task and take its place	Uma mensagem enviada durante o trabalho pode esperar a vez, entrar agora ou parar a tarefa e tomar o lugar dela
+Your own picture behind the chat, and a time limit for commands that hang	Sua própria imagem atrás do chat e um limite de tempo para comandos travados
+It repairs itself: a mistake in OpenCode's settings, a damaged database, a full disk	Ele se conserta: um erro nas configurações do OpenCode, um banco de dados danificado, um disco cheio
+Fixed: a message sent again showed twice, silent free models are swapped after 45 seconds, and the card says why a model refused	Corrigido: uma mensagem reenviada aparecia duas vezes, modelos gratuitos mudos são trocados após 45 segundos, e o cartão diz por que um modelo recusou

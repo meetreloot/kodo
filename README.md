@@ -57,6 +57,10 @@ Ctrl+B сайдбар, Ctrl+, настройки, Esc остановить от�
 
 Нужен JDK 21 (`JAVA_HOME`, по умолчанию `~/toolchain/jdk`).
 
+## Поддержать
+
+cl0udly бесплатный и таким останется. Если он тебе полезен, его можно поддержать на [GitHub Sponsors](https://github.com/sponsors/mistqkw).
+
 ## Лицензия
 
 GNU GPL версии 3 или новее, текст в [LICENSE](LICENSE), подробности в [NOTICE.md](NOTICE.md). Код можно использовать, менять

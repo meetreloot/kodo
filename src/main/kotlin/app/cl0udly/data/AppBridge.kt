@@ -3,6 +3,7 @@ package app.cl0udly.data
 import app.cl0udly.Graph
 import app.cl0udly.api.OcJson
 import com.sun.net.httpserver.HttpExchange
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
@@ -49,15 +50,17 @@ object AppBridge {
         val cur = (Graph.api.config()["mcp"] as? JsonObject)?.get(NAME) as? JsonObject
         fun JsonObject.s(k: String) = (this[k] as? JsonPrimitive)?.contentOrNull
         if (cur != null && cur.s("url") == url && cur.s("enabled") != "false" && (cur["headers"] as? JsonObject)?.s("Authorization") == "Bearer $token") return
-        Graph.api.patchGlobalConfig(buildJsonObject {
+        val patch = buildJsonObject {
             putJsonObject("mcp") {
                 putJsonObject(NAME) {
                     put("type", "remote"); put("url", url); put("enabled", true); put("oauth", false)
                     putJsonObject("headers") { put("Authorization", "Bearer $token") }
                 }
             }
-        })
-        runCatching { Graph.api.mcpConnect(NAME) }
+        }
+        // the server rereads its settings after this and ends every running reply: right after a start the first
+        // message is often on its way already
+        Graph.scope.launch { if (Graph.api.patchWhenQuiet(patch)) runCatching { Graph.api.mcpConnect(NAME) } }
     }
 
     // ---------- the question on the screen ----------

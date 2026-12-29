@@ -118,6 +118,8 @@ fun Composer(
     floating: Boolean = false,
     /** What the cloud on the input offers to send next, dim in the empty field: Tab writes it in, a click on the cloud shows the next one. */
     offers: List<String> = emptyList(),
+    /** Something typed while the agent works offers how it goes in (BusySend). */
+    busyChoice: Boolean = false,
 ) {
     val c = Oc.c
     var value by remember(draftKey) { mutableStateOf(draftKey?.let { Graph.prefs.draft(it) }.orEmpty().let { TextFieldValue(it, TextRange(it.length)) }) }
@@ -261,6 +263,11 @@ fun Composer(
                 }
             }
         }
+        androidx.compose.animation.AnimatedVisibility(
+            busyChoice && busy && (value.text.isNotBlank() || Draft.files.isNotEmpty() || Draft.quotes.isNotEmpty()),
+            enter = androidx.compose.animation.fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.expandVertically(tween(Mo.SMALL, easing = Mo.Out)),
+            exit = androidx.compose.animation.fadeOut(tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.shrinkVertically(tween(Mo.SMALL, easing = Mo.Out)),
+        ) { Box(Modifier.padding(bottom = 8.dp)) { Segmented(app.cl0udly.data.BUSY_SEND, Graph.prefs.busySend) { Graph.prefs.busySend = it } } }
         if (Oc.look.clouds) Perch(offered != null) { if (offers.size > 1) offerAt = (offerAt + 1) % offers.size }
         if (big) {
             Column(Modifier.fillMaxWidth().clip(shape).background(c.surface).border(1.dp, border, shape).frostEdge(busy, if (big) 20.dp else M.composerRadius).padding(start = 18.dp, end = 12.dp, top = 18.dp, bottom = 12.dp)) {
@@ -451,7 +458,7 @@ private fun PlusMenu(insert: (String) -> Unit, attach: (List<String>) -> Unit) {
                 PopItem("Agent: " + Graph.prefs.agent.replaceFirstChar { it.uppercase() }, Ic.Layers, submenu = { close2 -> // i18n-ignore
                     hub.agents.forEach { a -> PopItem(a.replaceFirstChar { it.uppercase() }, checked = Graph.prefs.agent == a) { Graph.prefs.agent = a; close2(); close(); open = false } }
                 })
-                PopItem("Sub-agents", Ic.Layers, value = Helpers.chosen().size.let { if (it == 0) "Off" else "$it on" }, submenu = { close2 -> SubAgentsMenu { close2(); close(); open = false } })
+                PopItem("Orchestra", Ic.Layers, value = helpersLabel(), submenu = { close2 -> SubAgentsMenu { close2(); close(); open = false } })
             })
         } else Pop(open, { open = false }, Side.Above, minWidth = 250.dp) {
             PopItem("Add files or photos", Ic.File, hint = "Ctrl+U") { open = false; Pickers.files { attach(it) } }
@@ -470,7 +477,7 @@ private fun PlusMenu(insert: (String) -> Unit, attach: (List<String>) -> Unit) {
                     }
                 }
             })
-            PopItem("Sub-agents", Ic.Layers, value = Helpers.chosen().size.let { if (it == 0) "Off" else "$it on" }, submenu = { close -> SubAgentsMenu { close(); open = false } })
+            PopItem("Orchestra", Ic.Layers, value = helpersLabel(), submenu = { close -> SubAgentsMenu { close(); open = false } })
             PopItem("Connectors (MCP)", Ic.Box) { open = false; Nav.settings = "capabilities" }
         }
     }
@@ -536,7 +543,7 @@ fun ModelPicker() {
                         list.forEach { p -> PopItem(p.label, checked = p == pick) { choose(p); close() } }
                     }
             })
-            PopItem("Sub-agents", value = Helpers.chosen().size.let { if (it == 0) "Off" else "$it on" }, submenu = { close -> SubAgentsMenu { close(); open = false } })
+            PopItem("Orchestra", value = helpersLabel(), submenu = { close -> SubAgentsMenu { close(); open = false } })
 
             if (variants.isNotEmpty() || pick?.model?.reasoning == true) PopItem("Effort", value = Levels.title(prefs.variant), submenu = { close ->
                 EffortMenu(pick) { close(); open = false }
@@ -718,6 +725,9 @@ private fun AttachRow() {
     }
 }
 
+/** What the orchestra row says: solo, or how many players there are. */
+private fun helpersLabel(): String = (Helpers.chosen().size + Helpers.ready().size).let { if (it == 0) "Solo" else if (it == 1) "1 player" else "$it players" }
+
 /**
  * The sub-agents, in the model picker and in +: each one switched on or off with a click, "Add a
  * sub-agent" lists the models that aren't helpers yet (a click adds it and opens its name and role).
@@ -727,14 +737,15 @@ private fun SubAgentsMenu(done: () -> Unit) {
     val prefs = Graph.prefs
     val scope = rememberCoroutineScope()
     val known = Helpers.known()
-    if (known.isEmpty()) PopItem("No sub-agents yet", sub = "Add one: it gets a model, a name and a role", enabled = false)
+    PopItem("Orchestra", sub = "Scout, Builder and Checker on the chat's model", checked = prefs.orchestra) { prefs.orchestra = !prefs.orchestra; Graph.scope.launch { Helpers.sync() } }
+    if (known.isNotEmpty()) PopDivider()
     known.forEach { p ->
         val (n, r) = Helpers.meta(p.key)
         PopItem(n.ifBlank { p.label }, sub = listOf(r, if (n.isNotBlank()) p.label else "").filter { it.isNotBlank() }.joinToString(", ").ifBlank { p.provider.name },
             checked = p.key in prefs.helperModelList) { prefs.toggleHelper(p.key); Graph.scope.launch { Helpers.sync() } }
     }
     PopDivider()
-    PopItem("Add a sub-agent", Ic.Plus, submenu = { _ ->
+    PopItem("Add a player", Ic.Plus, submenu = { _ ->
         var q by remember { mutableStateOf("") }
         Field(q, { q = it }, "Search models", Modifier.width(300.dp).padding(horizontal = 10.dp, vertical = 8.dp), size = 14)
         Graph.hub.picks.filter { it.key !in prefs.hiddenModelSet && it.key !in known.map { k -> k.key } && (q.isBlank() || it.label.contains(q, true)) }.take(30).forEach { p ->

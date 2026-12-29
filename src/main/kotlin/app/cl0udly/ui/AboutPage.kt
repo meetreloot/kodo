@@ -35,6 +35,7 @@ import app.cl0udly.ui.cloud.MiniMood
 import app.cl0udly.ui.kit.Txt
 import app.cl0udly.ui.kit.hoverTap
 import app.cl0udly.ui.theme.MarkFamily
+import app.cl0udly.ui.theme.MarkTracking
 import app.cl0udly.ui.theme.Mo
 import app.cl0udly.ui.theme.Oc
 import kotlinx.coroutines.delay
@@ -63,13 +64,14 @@ internal fun AboutPage() {
         link("Website", "https://almost-apps.vercel.app/en/download/cl0udly")
         link("Telegram channel", "https://t.me/almost_offi")
         link("Source on GitHub", "https://github.com/mistqkw/cl0udly-desktop")
+        link("Support cl0udly", "https://github.com/sponsors/mistqkw")
         link("OpenCode documentation", "https://opencode.ai/docs")
         SettingRow("Data", app.cl0udly.data.Paths.data.absolutePath, last = true) { Button("Open", primary = false) { openFolder(app.cl0udly.data.Paths.data.absolutePath) } }
     }
     Spacer(Modifier.height(24.dp))
     Txt("Licences", size = 14.sp, color = c.textDim, weight = FontWeight.Medium)
     Spacer(Modifier.height(8.dp))
-    Txt("cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). The fonts Inter, Source Serif 4, Red Hat Display and JetBrains Mono are under the SIL Open Font License.", size = 14.sp, color = c.textDim, lineHeight = 21.sp)
+    Txt("cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). The fonts typ0, Source Serif 4 and JetBrains Mono are under the SIL Open Font License.", size = 14.sp, color = c.textDim, lineHeight = 21.sp)
     Row(Modifier.fillMaxWidth().padding(top = 30.dp), horizontalArrangement = Arrangement.Center) { MadeByAlmost { Desktop.open("https://almost-apps.vercel.app/en") } }
 }
 
@@ -94,7 +96,7 @@ private fun BigName(modifier: Modifier = Modifier) {
                         alpha = k; translationY = (1f - k) * 14.dp.toPx()
                         if (ch == '0') { rotationY = coin.value; cameraDistance = 10f * density }
                     },
-                    color = c.text, fontSize = 56.sp, lineHeight = 62.sp, fontFamily = MarkFamily, letterSpacing = (-0.03).em, maxLines = 1,
+                    color = c.text, fontSize = 56.sp, lineHeight = 62.sp, fontFamily = MarkFamily, letterSpacing = MarkTracking.em, maxLines = 1,
                 )
             }
         }
@@ -108,10 +110,10 @@ internal fun MadeByAlmost(onClick: () -> Unit) {
     val t = remember { Animatable(if (Mo.enabled) 0f else 1f) }
     LaunchedEffect(Unit) { if (t.value < 1f) { delay(500); t.animateTo(1f, spring(0.55f, 700f)) } }
     Row(Modifier.hoverTap(CircleShape, onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp).clearAndSetSemantics { contentDescription = "made by almost" }) { // i18n-ignore
-        Text("made by almos", color = c.text, fontSize = 17.sp, fontFamily = MarkFamily, letterSpacing = (-0.02).em) // i18n-ignore
+        Text("made by almos", color = c.text, fontSize = 17.sp, fontFamily = MarkFamily, letterSpacing = MarkTracking.em) // i18n-ignore
         Text(
             "t", Modifier.graphicsLayer { val k = t.value; alpha = (k * 1.4f).coerceIn(0f, 1f); translationY = -(1f - k) * 12.dp.toPx() },
-            color = c.text.copy(alpha = if (c.isDark) 0.4f else 0.32f), fontSize = 17.sp, fontFamily = MarkFamily, letterSpacing = (-0.02).em,
+            color = c.text.copy(alpha = if (c.isDark) 0.4f else 0.32f), fontSize = 17.sp, fontFamily = MarkFamily, letterSpacing = MarkTracking.em,
         )
     }
 }

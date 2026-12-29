@@ -31,7 +31,30 @@ object Helpers {
     var justAdded by androidx.compose.runtime.mutableStateOf<String?>(null)
 
     /** The subagent name: helper-<its own name, or the model id>, only letters, digits and dashes. */
-    fun nameOf(p: Pick) = "helper-" + (meta(p.key).first.ifBlank { p.model.id }).lowercase().replace(Regex("[^a-z0-9а-яё]+"), "-").trim('-').take(40).ifBlank { "helper" }
+    fun nameOf(p: Pick) = "helper-" + (meta(p.key).first.ifBlank { p.model.id }).lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), "-").trim('-').take(40).ifBlank { "helper" }
+
+    // ---------- the orchestra ----------
+
+    /** A player that is there from the start, on the chat's own model; [edits] false means it reads and checks. */
+    class Ready(val agent: String, val name: String, val role: String, val edits: Boolean)
+
+    val READY = listOf(
+        Ready("helper-scout", "Scout", "Reads the code and the web, finds what matters and reports it", false),
+        Ready("helper-builder", "Builder", "Makes the change: writes and edits the files", true),
+        Ready("helper-checker", "Checker", "Checks the work, runs it and the tests, lists what is wrong", false),
+    )
+
+    /** The ready players that are on: a helper the user named the same way takes the place of ours. */
+    fun ready(): List<Ready> = if (!prefs.orchestra) emptyList() else chosen().map(::nameOf).toSet().let { own -> READY.filter { it.agent !in own } }
+
+    /** How to conduct: what waits for what, who may touch which file, and a check at the end. The phone says the same (Team.CONDUCT). */
+    private const val CONDUCT = "## How to conduct\nYou conduct an orchestra: you split the task, your helpers play their parts through the task tool, and you combine the results.\n" + // i18n-ignore
+        "1. A small task you do yourself, without helpers.\n" + // i18n-ignore
+        "2. Otherwise write your plan with todowrite first: the parts, who takes each one, and which part waits for which.\n" + // i18n-ignore
+        "3. Start all parts that don't wait for anything together: several task calls in one message. Start the next ones when their results are in, and put those results into the brief.\n" + // i18n-ignore
+        "4. Two helpers never change the same file at the same time.\n" + // i18n-ignore
+        "5. When something was built, have it checked: by a helper whose role is checking, else by yourself. Send what is wrong back once with the exact problem, then finish it yourself.\n" + // i18n-ignore
+        "6. You put it together and answer the user. Give each task call a short plain description: the user sees it on the screen." // i18n-ignore
 
     // ---------- names and roles: a helper can be "Reviewer: checks the change and runs the tests" ----------
 
@@ -103,14 +126,14 @@ object Helpers {
         null, "" -> "Helper"
         "general" -> "General helper"
         "explore" -> "Explorer"
-        else -> pickFor(agent)?.let { p -> meta(p.key).first.ifBlank { p.label } } ?: agent.removePrefix("helper-")
+        else -> READY.firstOrNull { prefs.orchestra && it.agent == agent }?.takeIf { pickFor(agent) == null }?.let { I18n.t(it.name) } ?: pickFor(agent)?.let { p -> meta(p.key).first.ifBlank { p.label } } ?: agent.removePrefix("helper-")
     }
 
     /** Who a helper is, in one line: people saw "Explorer" over a cloud and asked who that was. */
     fun role(agent: String?): String = when (agent) {
         "explore" -> "OpenCode's own helper: the main agent sends it to search the code and read files, then it reports back"
         "general" -> "OpenCode's own helper: the main agent hands it a part of the task"
-        else -> if (pickFor(agent) != null) "A helper you chose in Settings" else "A helper the main agent started for part of the task"
+        else -> READY.firstOrNull { it.agent == agent }?.takeIf { pickFor(agent) == null }?.role ?: if (pickFor(agent) != null) "A helper you chose in Settings" else "A helper the main agent started for part of the task"
     }
 
     /** What a model costs the user: free, part of a subscription, or the price per million tokens. */
@@ -177,10 +200,14 @@ object Helpers {
             val json = buildJsonObject {
                 put("style", prefs.brainStyle)
                 put("pruneChars", prefs.brainPrune.toIntOrNull() ?: 8000)
+                put("commandMinutes", prefs.commandMinutes.toIntOrNull() ?: 10)
+                put("pictures", prefs.pictures)
                 put("parallel", prefs.helperParallel.toIntOrNull() ?: 3)
                 budget()?.let { put("budget", it) }
-                put("extra", place())
+                put("extra", place() + if (prefs.orchestra) "\n\n$CONDUCT" else "")
+                put("freely", prefs.helperFreely)
                 put("helpers", buildJsonArray {
+                    ready().forEach { r -> add(buildJsonObject { put("name", r.agent); put("label", "${r.name}: ${r.role}" + if (r.edits) "" else " (doesn't edit files)"); put("cost", "the chat's own model") }) } // i18n-ignore
                     chosen().forEach { p ->
                         val (n, r) = meta(p.key)
                         add(buildJsonObject { put("name", nameOf(p)); put("label", (if (n.isNotBlank()) "$n${if (r.isNotBlank()) " ($r)" else ""}, on " else "") + "${p.label} by ${p.provider.name}"); put("cost", cost(p)) })
@@ -242,7 +269,8 @@ object Helpers {
      */
     suspend fun sync() {
         val picks = chosen()
-        val names = picks.map(::nameOf).toSet()
+        val ready = ready()
+        val names = picks.map(::nameOf).toSet() + ready.map { it.agent }
         val old = prefs.helperAppliedList.toSet()
         val patch = buildJsonObject {
             putJsonObject("agent") {
@@ -256,6 +284,16 @@ object Helpers {
                         if (r.isNotBlank()) put("prompt", "You are ${n.ifBlank { "a helper" }}, a member of a small team led by the main agent. Your role: $r. Do only the part you were given and finish with a short report of what you did and found.") // i18n-ignore
                     }
                 }
+                ready.forEach { r ->
+                    putJsonObject(r.agent) {
+                        put("mode", "subagent")
+                        put("disable", false)
+                        put("description", "${r.name}: ${r.role}. Give it a complete, self-contained task.") // i18n-ignore
+                        put("prompt", "You are ${r.name}, a member of a small team led by the main agent. Your role: ${r.role}. Do only the part you were given and finish with a short report of what you did and found." + // i18n-ignore
+                            if (r.edits) "" else " You read and check; you don't change files, not through commands either. Say what should change and where.") // i18n-ignore
+                        if (!r.edits) putJsonObject("permission") { put("edit", "deny") }
+                    }
+                }
                 (old - names).forEach { n -> putJsonObject(n) { put("disable", true) } }
             }
             putJsonObject("permission") {
@@ -266,13 +304,14 @@ object Helpers {
                     put(File(System.getProperty("java.io.tmpdir"), "cl0udly-spill").absolutePath + "/**", "allow")
                 }
                 putJsonObject("task") {
-                    put("*", "ask")
-                    picks.forEach { p -> put(nameOf(p), if (p.key in prefs.helperAlwaysSet) "allow" else "ask") }
+                    put("*", if (prefs.helperFreely) "allow" else "ask")
+                    ready.forEach { put(it.agent, "allow") }
+                    picks.forEach { p -> put(nameOf(p), if (prefs.helperFreely || p.key in prefs.helperAlwaysSet) "allow" else "ask") }
                 }
             }
         }
-        runCatching { Graph.api.patchGlobalConfig(patch) }.onSuccess { prefs.helperApplied = names.joinToString("\n") }
-            .onFailure { if (it !is kotlinx.coroutines.CancellationException) Graph.hub.toasts.tryEmit("Could not update helpers: ${it.message}") }
+        // a reload ends the replies running in the other chats: it waits for them
+        if (Graph.api.patchWhenQuiet(patch)) prefs.helperApplied = names.joinToString("\n") else Graph.hub.toasts.tryEmit("Could not update helpers")
         writeTeam()
         writeSettings()
     }

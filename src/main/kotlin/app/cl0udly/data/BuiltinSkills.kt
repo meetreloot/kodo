@@ -8,9 +8,22 @@ import java.io.File
  * skill you edited stays yours, and one you deleted doesn't come back.
  */
 object BuiltinSkills {
-    private val names = listOf("3d-website", "website", "web-animation", "past-chats", "fix-and-extend")
+    private val names = listOf("3d-website", "website", "web-animation", "past-chats", "fix-and-extend", "android-app", "game")
+
+    /** Scripts the android-app and game skills run; what they downloaded and the signing key are not touched. */
+    private val kits = listOf("android-setup.sh", "android-build.sh", "android-web.sh", "games-setup.sh")
+
+    private fun seedKits(dir: File = File(System.getProperty("user.home"), ".cl0udly/kits")) = runCatching {
+        dir.mkdirs()
+        kits.forEach { n ->
+            val bytes = BuiltinSkills::class.java.getResourceAsStream("/kits/$n")?.use { it.readBytes() } ?: return@forEach
+            val f = File(dir, n)
+            if (!f.isFile || !f.readBytes().contentEquals(bytes)) f.writeBytes(bytes)
+        }
+    }
 
     fun seed(configDir: File) {
+        seedKits()
         val dir = File(configDir, "skills").also { it.mkdirs() }
         val seen = File(dir, ".cl0udly-builtin-seen")
         val had = runCatching { seen.readLines().toSet() }.getOrDefault(emptySet())

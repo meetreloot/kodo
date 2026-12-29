@@ -92,7 +92,7 @@ internal val SECTIONS = listOf(
     Sec("desktop", Ic.Expand, "Desktop app", "startup autostart keep awake sleep storage data quick entry", "App"), // i18n-ignore
     Sec("appearance", Ic.Palette, "Appearance", "look theme dark light color text size width motion animation font amoled black accent reply line spacing density compact background wallpaper picture quick replies phrases share export import", "Appearance"), // i18n-ignore
     Sec("about", Ic.Info, "About", "version license fonts", "cl0udly"), // i18n-ignore
-    Sec("helpers", Ic.Fork, "Helpers", "subagents other models parallel tokens brief check verify style"), // i18n-ignore
+    Sec("helpers", Ic.Fork, "Orchestra", "helpers players conductor team оркестр дирижёр subagents other models parallel tokens brief check verify style"), // i18n-ignore
     Sec("layout", Ic.Sidebar, "Layout", "tabs groups group by day state folder plus menu files under reply folder branch hold mic dictate wrap diff signs code size reflect"), // i18n-ignore
     Sec("integrations", Ic.Share, "Integrations", "bots telegram discord bridge webhook integration"), // i18n-ignore
     Sec("notifications", Ic.Bell, "Notifications", "notify desktop done permission errors"), // i18n-ignore
@@ -376,6 +376,7 @@ private fun Appearance() {
         SettingRow("Line spacing") { Segmented(listOf("tight" to "Tight", "" to "Normal", "loose" to "Loose"), prefs.lineSpacing) { prefs.lineSpacing = it } }
         SettingRow("Space between messages", last = true) { Segmented(listOf("compact" to "Compact", "" to "Normal", "roomy" to "Roomy"), prefs.chatDensity) { prefs.chatDensity = it } }
     }
+    ChatPictureSettings()
     Group("Winter") {
         SettingRow("Winter", sub = "Snow, frost and the New Year countdown, 1 December to 15 January", last = !prefs.winter) { Toggle(prefs.winter) { prefs.winter = it } }
             // each part on its own, under the main switch while it is on
@@ -512,11 +513,11 @@ private fun Models() {
     suspend fun load() = runCatching { Graph.api.allProviders() }.getOrNull()?.let { all = it.all; connected = it.connected }
     LaunchedEffect(Unit) { load(); mine = app.cl0udly.data.CustomProviders.list() }
     Head("Models", "OpenCode reaches the models. Free ones from OpenCode Zen work without a key; others need the provider's API key.")
-    Group("Your own server") {
+    Group("Custom provider") {
         mine.forEach { (id, name) ->
             SettingRow(name, id) { Button("Remove", primary = false) { Graph.scope.launch { app.cl0udly.data.CustomProviders.remove(id); mine = app.cl0udly.data.CustomProviders.list() } } }
         }
-        SettingRow("Add a server", "Ollama, vLLM, LM Studio, llama.cpp: anything with an OpenAI or Anthropic API.") { Button("Add", primary = false) { custom = "custom" } }
+        SettingRow("Add a provider", "Any OpenAI or Anthropic compatible API, Ollama, your own server.") { Button("Add", primary = false) { custom = "custom" } }
         SettingRow("Pollinations key", "Pollinations works again with a key from enter.pollinations.ai.", last = true) { Button("Add key", primary = false) { custom = "pollinations" } }
     }
     custom?.let { k -> CustomProviderDialog(k == "pollinations") { custom = null; scope.launch { mine = app.cl0udly.data.CustomProviders.list() } } }
@@ -538,7 +539,7 @@ private fun Models() {
         Field(q, { q = it }, "Search providers (Anthropic, OpenAI, Google, OpenRouter, Groq…)", Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp), size = 14)
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.border.copy(alpha = 0.6f)))
         // the ones people actually have keys for go first, OpenCode Go on top
-        val popular = listOf("opencode-go", "opencode", "anthropic", "openai", "google", "openrouter", "deepseek", "moonshotai", "xai", "groq", "mistral", "zai")
+        val popular = listOf("opencode-go", "opencode", "anthropic", "openai", "google", "openrouter", "deepseek", "moonshotai", "xai", "groq", "mistral", "nvidia", "zai")
         val list = all.filter { q.isBlank() || it.name.contains(q, true) || it.id.contains(q, true) }
             .sortedBy { popular.indexOf(it.id).let { i -> if (i < 0) 99 else i } }.take(12)
         list.forEachIndexed { i, p ->
@@ -1101,10 +1102,12 @@ private fun LayoutPage() {
     Group("Message field") {
         SettingRow("The + menu") { Segmented(listOf("popover" to "Short", "full" to "Everything"), prefs.plusStyle) { prefs.plusStyle = it } }
         SettingRow("Folder and branch above it", "In Code; a click opens Git") { Toggle(prefs.composerChips) { prefs.composerChips = it } }
+        SettingRow("A message sent while it works") { Segmented(app.cl0udly.data.BUSY_SEND, prefs.busySend) { prefs.busySend = it } }
         SettingRow("Hold the mic to dictate", "Let go and the words go into the field", last = true) { Toggle(prefs.micHold) { prefs.micHold = it } }
     }
     Group("Replies and search") {
         SettingRow("Suggest what to do next", "Buttons under a reply when a piece of work is done") { Toggle(prefs.nextSteps) { prefs.nextSteps = it } }
+        SettingRow("Steps while it works") { Segmented(PLAN_PLACES, prefs.planPlace) { prefs.planPlace = it } }
         SettingRow("Changed files under a reply", "A Files button that lists and opens them") { Toggle(prefs.replyFiles) { prefs.replyFiles = it } }
         SettingRow("Projects in search", last = true) { Toggle(prefs.searchProjects) { prefs.searchProjects = it } }
     }
@@ -1115,6 +1118,9 @@ private fun LayoutPage() {
     }
 
 }
+
+/** Where the agent's plan stands while it works, as on the phone. */
+internal val PLAN_PLACES = listOf("chat" to "The whole list in the chat", "line" to "One line above the input")
 
 /** Six steps of text size, the same as on the phone: three were too few. */
 internal val TEXT_SIZES = listOf("smaller" to "Smaller", "small" to "Small", "default" to "Default", "large" to "Large", "larger" to "Larger", "largest" to "Largest")

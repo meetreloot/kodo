@@ -229,3 +229,6 @@ Thought for (\d+) s	Думал $1 с
 Exit code (-?\d+)	Код выхода $1
 (\d+) s	$1 с
 The model isn't answering, switched to (.+)	Модель не отвечает, переключил на $1
+(.+) isn't available in your country, switched to (.+)	$1 недоступна в твоей стране, переключил на $2
+(\d+) players	Музыкантов: $1
+(\d+) of (\d+) done	готово $1 из $2

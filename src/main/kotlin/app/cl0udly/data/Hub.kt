@@ -32,7 +32,7 @@ data class Pick(val provider: ProviderInfo, val model: ModelInfo) {
 }
 
 /** How long a free model may stay silent before the next one is asked. */
-private val SILENCE = System.getProperty("cl0udly.silence")?.toLongOrNull() ?: 90_000L
+private val SILENCE = System.getProperty("cl0udly.silence")?.toLongOrNull() ?: 45_000L
 
 /**
  * Everything the screens read: sessions, what each one is doing, open chats, requests from the agent
@@ -55,7 +55,7 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
     private val continued = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
     /** The provider dropped the reply midway (a reseller's "stream interrupted"), not a failure of the request. */
-    fun isCutOff(msg: String) = msg.lowercase().let { it.contains("stream_interrupted") || it.contains("stream interrupted") || it.contains("поток прерван") }
+    fun isCutOff(msg: String) = msg.lowercase().let { it.contains("stream_interrupted") || it.contains("stream interrupted") || it.contains("поток прерван") || it.contains("ending with a model turn") } // i18n-ignore
 
     /**
      * Picks the task up where the cut-off reply stopped, by sending "continue" the way a person would: the steps
@@ -189,6 +189,7 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
 
     fun start() {
         scope.launch { events.events.collect(::handle) }
+        scope.launch { runQueue() }
         // a reply finished while you were elsewhere: a desktop notification
         scope.launch {
             finished.collect { id ->
@@ -273,7 +274,8 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
             val keyed = runCatching {
                 (kotlinx.serialization.json.Json.parseToJsonElement(java.io.File(Paths.data, "opencode/data/opencode/auth.json").readText()) as kotlinx.serialization.json.JsonObject).keys
             }.getOrDefault(emptySet())
-            picks = r.providers.flatMap { p -> p.models.values.filter { it.status != "deprecated" }.map { Pick(p, it) } }
+            ZenLive.refresh { loadModels() }
+            picks = ZenLive.prune(r.providers).flatMap { p -> p.models.values.filter { it.status != "deprecated" }.map { Pick(p, it) } }
                 .filter { it.provider.id in keyed || it.provider.env.any { e -> !System.getenv(e).isNullOrBlank() } || Helpers.cost(it) == "free" }
                 .sortedWith(compareBy({ it.provider.name }, { it.label }))
             if (picks.none { it.provider.id == prefs.providerId && it.model.id == prefs.modelId }) {
@@ -286,7 +288,7 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
         runCatching { agents = api.agents().filter { it.mode != "subagent" && !it.hidden }.map { it.name } }
         runCatching { commands = api.commands() }
         runCatching { skills = api.skills() }
-        if (picks.isNotEmpty()) Helpers.sync()
+        if (picks.isNotEmpty()) scope.launch { Helpers.sync() }
     }
 
     val pick: Pick? get() = picks.firstOrNull { it.provider.id == prefs.providerId && it.model.id == prefs.modelId }
@@ -309,7 +311,7 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
                     all[s.id] = s; chats[s.id]?.directory = s.directory
                 }
             }
-            "session.deleted" -> p.obj("info")?.str("id")?.let { all.remove(it) }
+            "session.deleted" -> p.obj("info")?.str("id")?.let { id -> all.remove(id); changeQueue { it.drop(id) } }
             "session.status" -> {
                 val id = p.str("sessionID") ?: return
                 val st = p.obj("status") ?: return
@@ -317,7 +319,7 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
                 val was = statuses[id]
                 if (t == "idle") statuses.remove(id) else statuses[id] = t
                 if (t == "retry") retryNote[id] = st.str("message") ?: "Retrying…" else retryNote.remove(id)
-                if (t == "retry" && Limits.leave(st.str("message").orEmpty(), st.str("attempt")?.toIntOrNull() ?: 1)) hop(id)
+                if (t == "retry" && Limits.leave(st.str("message").orEmpty(), st.str("attempt")?.toIntOrNull() ?: 1)) { if (Limits.final(st.str("message").orEmpty())) Limits.refused += prefs.providerId + "/" + prefs.modelId; hop(id, st.str("message").orEmpty()) }
                 if (t == "idle" && was != null && !stoppedByHand(id)) { reacted(id); finished.tryEmit(id) }
             }
             "session.idle" -> p.str("sessionID")?.let { id -> if (statuses.remove(id) != null && !stoppedByHand(id)) { reacted(id); finished.tryEmit(id); Sounds.play(Sounds.S.Done); Limits.checkSpending() } }
@@ -343,11 +345,12 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
                 // the app itself cut the old turn to send a new message: the interruption is ours, not a failure
                 val ours = p.str("sessionID")?.let { cutForSend[it]?.let { t -> System.currentTimeMillis() - t < 10_000 } } == true && msg?.let(::isInterrupt) != false
                 val aborted = p.obj("error")?.str("name") == "MessageAbortedError" || p.str("sessionID")?.let(::stoppedByHand) == true || ours
-                if (msg != null && !aborted) p.str("sessionID")?.let { lastError[it] = msg }
+                if (msg != null && !aborted) p.str("sessionID")?.let { lastError[it] = msg; errorAt[it] = System.currentTimeMillis() }
                 val sid = p.str("sessionID")
                 if (sid != null && sid in compacting) return
                 if (msg != null && !aborted && sid != null && all[sid]?.parentID.isNullOrBlank() && isTooBig(msg) && shrinkAndGoOn(sid)) { toasts.tryEmit(I18n.t("The request got too big. Shortening the chat and going on")); return }
                 if (msg != null && !aborted && sid != null && isCutOff(msg) && autoContinue(sid)) { toasts.tryEmit(I18n.t("The provider cut the reply off, continuing")); return }
+                if (msg != null && !aborted && sid != null && moveOn(sid, msg)) return
                 if (msg != null && msg != "MessageAbortedError" && !aborted) {
                     toasts.tryEmit(readable(msg))
                     Sounds.play(Sounds.S.Error)
@@ -389,17 +392,48 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
         if (!said) hop(id)
     }
 
+    /** What the hop says: the reason, when the model gave one. */
+    private fun hopText(from: String, why: String, to: String) = when {
+        Refusal.of(why, true) == Refusal.Kind.Region -> "$from isn't available in your country, switched to $to"
+        Limits.isLimit(null, why) -> "$from's free limit is used up, switched to $to"
+        else -> "The model isn't answering, switched to $to"
+    }
+
+    /**
+     * A free model refused for good (switched off, or closed for this country). That comes as an error rather than a
+     * retry, so nothing else would move on. True when another one takes over and the error needs no words.
+     */
+    private fun moveOn(id: String, msg: String): Boolean {
+        if (!Limits.final(msg)) return false
+        val cur = prefs.providerId + "/" + prefs.modelId
+        // the chat was on another model when it asked: the refusal isn't about the chosen one
+        chats[id]?.messages?.lastOrNull { it.info.isUser }?.info?.modelName?.let { if (it != prefs.modelId) return false }
+        Limits.refused += cur
+        if (!canHop(id) || Limits.nextFree(tried = hopped[id].orEmpty() + cur) == null) return false
+        scope.launch {
+            // the hop that led to this model may still be finishing
+            kotlinx.coroutines.withTimeoutOrNull(10_000) { while (switching) kotlinx.coroutines.delay(50) }
+            if (prefs.providerId + "/" + prefs.modelId == cur) hop(id, msg)
+        }
+        return true
+    }
+
+    private fun canHop(id: String): Boolean {
+        val cur = prefs.providerId + "/" + prefs.modelId
+        val pick = picks.firstOrNull { it.provider.id == prefs.providerId && it.model.id == prefs.modelId } ?: return false
+        return prefs.providerId == "opencode" && Helpers.cost(pick) == "free" && all[id]?.parentID?.isNotBlank() != true && !MegaSearch.isMega(id) && (hopped[id].orEmpty() + cur).size <= 4
+    }
+
     /**
      * A free OpenCode model hit its limit or doesn't answer: the task goes on with another free one, four at most
      * per message of yours (like the phone). What the agent has already done stays: then it is told to continue, and
      * only a message nothing was done for is sent again. A model you pay for is never swapped.
      */
-    private fun hop(id: String) {
+    private fun hop(id: String, why: String = "") {
         val cur = prefs.providerId + "/" + prefs.modelId
-        if (switching || prefs.providerId != "opencode" || all[id]?.parentID?.isNotBlank() == true || MegaSearch.isMega(id)) return
-        if (picks.firstOrNull { it.provider.id == prefs.providerId && it.model.id == prefs.modelId }?.let { Helpers.cost(it) } != "free") return
+        if (switching || !canHop(id)) return
+        val from = picks.firstOrNull { it.provider.id == prefs.providerId && it.model.id == prefs.modelId }?.label ?: prefs.modelId
         val tried = hopped[id].orEmpty() + cur
-        if (tried.size > 4) return
         switching = true
         scope.launch {
             try {
@@ -414,7 +448,7 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
                 val next = Limits.nextFree(tried = tried) ?: return@launch
                 abortAndWait(id)
                 prefs.providerId = next.provider.id; prefs.modelId = next.model.id; prefs.variant = ""
-                toasts.tryEmit(I18n.t("The model isn't answering, switched to ${next.label}"))
+                toasts.tryEmit(I18n.t(hopText(from, why, next.label)))
                 hopped[id] = tried
                 if (worked || text.isBlank()) send(id, I18n.t("Continue from where you stopped."), internal = true)
                 else {
@@ -427,6 +461,57 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
                 toasts.tryEmit(e.message ?: "Could not switch the model")
             } finally { switching = false }
         }
+    }
+
+    // ---------- messages that wait their turn (cl0udly-mobile #58, as on the phone) ----------
+
+    internal var queue by androidx.compose.runtime.mutableStateOf(Queue.load(prefs.queuedTexts))
+        private set
+    private val errorAt = HashMap<String, Long>()
+
+    private fun changeQueue(f: (Queue) -> Queue) {
+        val next = f(queue)
+        if (next != queue) { queue = next; if (prefs.remoteUrl.isBlank()) prefs.queuedTexts = next.save { false } }
+    }
+
+    fun enqueue(id: String, text: String, files: List<String>) = changeQueue { it.add(id, Queued(text, files)) }
+    fun unqueue(id: String, m: Queued) = changeQueue { it.remove(id, m.id) }
+    /** "Send now" on a queue that stands still. */
+    fun releaseQueue(id: String) { lastError.remove(id); changeQueue { it.release(id) } }
+
+    /** Nothing runs in the chat and nothing is about to: no question open, no retry, no compacting, no rewinding. */
+    private fun quiet(id: String): Boolean = statuses[id] == null && !stoppedByHand(id) && id !in compacting && !switching && stalled[id] == null &&
+        permissions.none { it.sessionID == id } && questions.none { it.sessionID == id } && System.currentTimeMillis() - (cutForSend[id] ?: 0) > 10_000
+
+    /** Sends what waits, one message per finished task. A task that failed keeps its queue: the next step may need it. */
+    private suspend fun runQueue() {
+        while (true) {
+            kotlinx.coroutines.delay(700)
+            val before = queue.ready(::quiet)
+            if (before.isEmpty()) continue
+            // still quiet a moment later: a task that goes on by itself is idle for a second in between
+            kotlinx.coroutines.delay(1_300)
+            for (id in queue.ready(::quiet).filter { it in before }) {
+                // the app often goes on after an error by itself (a cut-off reply, a request too big): give it time to
+                if (lastError.containsKey(id)) { if (System.currentTimeMillis() - (errorAt[id] ?: 0) > 20_000) changeQueue { it.hold(id) }; continue }
+                // the app's list may have missed the start of a turn: the server knows
+                val running = runCatching { api.statuses(all[id]?.directory)[id]?.str("type")?.let { it != "idle" } == true }.getOrDefault(true)
+                if (running) continue
+                val next = queue.waiting[id]?.firstOrNull() ?: continue
+                changeQueue { it.remove(id, next.id) }
+                // a message that couldn't go comes back on the chat's own card with "Send again"
+                send(id, next.text, next.files)
+            }
+        }
+    }
+
+    /** Stops what runs now and sends this instead; the work done so far stays. */
+    fun sendInstead(id: String, text: String, files: List<String>) = scope.launch {
+        if (statuses[id] != null) runCatching { abortAndWait(id) }.onFailure {
+            stalled[id] = Stall(text, files, it.message) // the words come back with "Send again"
+            return@launch
+        }
+        send(id, text, files)
     }
 
     // ---------- actions ----------
@@ -452,6 +537,7 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
         if (!internal) { resent.remove(id); ChatModels.sent(id); continued.remove(id); shrunk.remove(id); hopped.remove(id) }
         if (chat(id).messages.lastOrNull { !it.info.isUser }?.info?.let { it.isSummary && it.error != null } == true) dropFailedSummary(id)
         val typed = text
+        val asked = System.currentTimeMillis()
         stalled.remove(id)
         lastError.remove(id)
         // a Mega search: the risk notice on the first one, its instructions and web rules on every message
@@ -536,6 +622,13 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
                 scope.launch { watchSilence(id, replies) }
             }
         } catch (e: Exception) {
+            // no answer, yet the server took it: sending it again by hand would double it
+            if (e is java.io.IOException && e !is app.cl0udly.api.ApiException && arrived(id, all[id]?.directory, text, asked)) {
+                val replies = c.messages.count { !it.info.isUser }
+                runCatching { c.load() }
+                scope.launch { watchStart(id, replies, typed, files, keep) }
+                return
+            }
             c.dropLocal(local); statuses.remove(id)
             // the words come back on a card with "Send again" instead of being lost with the bubble
             if (internal) toasts.tryEmit(e.message ?: "Could not send") else stalled[id] = Stall(typed, files, e.message ?: "Could not send", keep)
@@ -564,6 +657,31 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
         stalled[id] = Stall(typed, files, lastError[id], keep)
     }
 
+    /**
+     * The same text goes out once more: the copy the server already has goes first, or the chat shows it twice and the
+     * model answers it twice. False when the server is working on that copy right now, and nothing needs to be sent.
+     */
+    private suspend fun clearUnanswered(id: String, dir: String?, text: String): Boolean {
+        val ids = unanswered(api.messages(id, dir, 8), text)
+        if (ids.isEmpty()) return true
+        api.statuses(dir)[id]?.str("type")?.takeIf { it != "idle" }?.let { t -> statuses[id] = t; chat(id).load(); return false }
+        ids.forEach { api.deleteMessage(id, dir, it) }
+        chat(id).takeBack(ids)
+        return true
+    }
+
+    /** The connection broke while the message was being handed over, but the server has it. */
+    private suspend fun arrived(id: String, dir: String?, text: String, since: Long): Boolean = kotlinx.coroutines.withTimeoutOrNull(6_000) {
+        runCatching { api.messages(id, dir, 4).lastOrNull { it.info.isUser }?.let { it.info.time.created >= since && it.parts.say(text) } }.getOrNull()
+    } == true
+
+    /** "Send again" on the card of a message that never started. */
+    suspend fun sendAgain(id: String, s: Stall) {
+        stalled.remove(id)
+        val go = runCatching { clearUnanswered(id, all[id]?.directory, s.text) }.getOrElse { stalled[id] = Stall(s.text, s.files, it.message, s.keep); return }
+        if (go) send(id, s.text, s.files, keep = s.keep)
+    }
+
     /** Chats whose last message was already sent a second time by the app. */
     private val resent = HashSet<String>()
 
@@ -577,9 +695,7 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
             val dir = all[id]?.directory
             // a reload ends the replies of the other chats in this folder: with one running, only ask again
             if (statuses.keys.none { it != id && all[it]?.directory == dir }) api.disposeInstance(dir)
-            api.messages(id, dir, 2).lastOrNull()?.takeIf { it.info.isUser }?.let { api.deleteMessage(id, dir, it.info.id) }
-            chat(id).load()
-            send(id, typed, files, internal = true, keep = keep)
+            if (clearUnanswered(id, dir, typed)) send(id, typed, files, internal = true, keep = keep)
         }.isSuccess
     }
 
@@ -608,6 +724,7 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
     private fun stoppedByHand(id: String) = stoppedAt[id]?.let { System.currentTimeMillis() - it < 8000 } == true
 
     fun stop(id: String) = scope.launch {
+        changeQueue { it.hold(id) } // stop means stop: what waited for the end of this task doesn't start on its own
         stoppedAt[id] = System.currentTimeMillis()
         statuses.remove(id); retryNote.remove(id) // stops on the screen at once, a busy server gets to it a little later
         runCatching { api.abort(id, all[id]?.directory) }.onFailure { toasts.tryEmit("The server didn't answer, the reply may still be running") }
@@ -678,13 +795,16 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
     /** The server refuses to go back while the turn still runs, and it ends a moment after the stop. */
     private suspend fun abortAndWait(id: String) {
         val dir = all[id]?.directory
-        if (statuses[id] == null) { runCatching { api.abort(id, dir) }; return }
         // our own stop: neither a failure nor a finished task
         val now = System.currentTimeMillis()
         cutForSend[id] = now; stoppedAt[id] = now
-        runCatching { api.abort(id, dir) }
-        kotlinx.coroutines.withTimeoutOrNull(8000) { while (statuses[id] != null) kotlinx.coroutines.delay(100) }
-        if (stoppedAt[id] == now) stoppedAt.remove(id)
+        // the server is asked, not the app's own list: going back while the turn runs deletes the message it is
+        // writing to, and it dies on a database error (cl0udly-mobile #48)
+        val quiet = try { stopTurn({ api.abort(id, dir) }, { api.statuses(dir)[id]?.str("type")?.let { it != "idle" } == true }) }
+            finally { if (stoppedAt[id] == now) stoppedAt.remove(id) }
+        if (!quiet) error(I18n.t("The last reply is still stopping. Try again in a moment."))
+        cutForSend[id] = System.currentTimeMillis() // what comes next is on its way: the queue waits for it
+        kotlinx.coroutines.withTimeoutOrNull(3000) { while (statuses[id] != null) kotlinx.coroutines.delay(100) }
     }
 
     /** The files of a message as the server has them, to go again with it: editing or retrying used to drop them. */
@@ -696,6 +816,7 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
     fun undoFrom(id: String, m: ChatMessage) = scope.launch {
         runCatching {
             val dir = all[id]?.directory
+            changeQueue { it.hold(id) }
             abortAndWait(id)
             api.revert(id, dir, m.id)
             chat(id).truncateFrom(m.id)
@@ -705,7 +826,7 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
 
     /** Brings back what undoFrom took away; possible until the next message is sent. */
     fun restoreUndone(id: String) = scope.launch {
-        runCatching { api.unrevert(id, all[id]?.directory); Rewind.undone.remove(id); chat(id).load() }
+        runCatching { api.unrevert(id, all[id]?.directory); Rewind.undone.remove(id); chat(id).bringBack(); chat(id).load() }
             .onFailure { toasts.tryEmit(it.message ?: "Could not restore") }
     }
 
@@ -719,7 +840,7 @@ class Hub(private val api: OpenCodeApi, private val events: EventHub, private va
         val text = last.parts.filter { it.type == "text" && it.raw.str("synthetic") != "true" }.joinToString("\n") { it.text }
         val keep = filesOf(last)
         if (text.isBlank() && keep.isEmpty()) return@launch
-        if (statuses[id] != null) abortAndWait(id)
+        runCatching { abortAndWait(id) }.onFailure { toasts.tryEmit(it.message ?: "Could not edit"); return@launch }
         runCatching { api.revert(id, all[id]?.directory, last.id) }
         c.truncateFrom(last.id)
         val was = prefs.variant
@@ -801,3 +922,19 @@ internal const val PLAN_INSTRUCTION = "For a task with three or more steps, keep
     "without stopping to ask for permission, unless you truly need something from the user. Keep exactly one step in_progress " +
     "and mark each completed with todowrite as soon as it is done, before moving to the next. Don't talk about the list or " +
     "where it is shown. Skip the plan for questions, chat and one-step work."
+
+/**
+ * Stops a turn and waits until the server itself says it is over; false when it still runs after [limit] ms.
+ * Asked for once more midway: a stop that comes before the turn got going can pass it by.
+ */
+internal suspend fun stopTurn(abort: suspend () -> Unit, running: suspend () -> Boolean, limit: Long = 20_000, step: Long = 300): Boolean {
+    runCatching { abort() }
+    var waited = 0L
+    while (true) {
+        // no answer is not "over"
+        if (runCatching { running() }.getOrDefault(true).not()) return true
+        if (waited >= limit) return false
+        kotlinx.coroutines.delay(step); waited += step
+        if (waited % (step * 10) == 0L) runCatching { abort() }
+    }
+}

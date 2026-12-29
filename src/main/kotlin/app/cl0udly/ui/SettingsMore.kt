@@ -210,13 +210,39 @@ internal fun HelpersPage() {
     val prefs = Graph.prefs
     val scope = rememberCoroutineScope()
     fun apply() = Graph.scope.launch { Helpers.sync() }
-    Head("Helpers", "How cl0udly works, and which other models it may call for help. A helper works on its own piece and reports back; it shows as a small cloud above the field.")
+    Head("Orchestra", "How cl0udly works, alone or with players. Each plays its own part and reports back; the score in the chat shows who worked and when.")
+    val on = prefs.orchestra
+    val stage = Helpers.READY.map { StagePlayer(it.agent, app.cl0udly.data.I18n.t(it.name)) } + Helpers.chosen().map { StagePlayer(Helpers.nameOf(it), Helpers.meta(it.key).first.ifBlank { it.label }) }
+    OrchestraStage(stage, on)
+    Segmented(listOf("off" to "Solo", "on" to "Orchestra"), if (on) "on" else "off") { prefs.orchestra = it == "on"; apply() }
+    Txt(
+        if (on) "cl0udly conducts: it splits a big task, the players work side by side, then the work is checked and put together. Small tasks it does alone."
+        else "One agent does everything, step after step.",
+        size = 14.sp, color = c.textDim, lineHeight = 20.sp, modifier = Modifier.padding(top = 10.dp, bottom = 18.dp),
+    )
+    Group {
+        SettingRow("Start without asking", "Players on another model begin at once. Paid models spend your money", last = true) {
+            Toggle(prefs.helperFreely) { prefs.helperFreely = it; apply() }
+        }
+    }
     Group("Working style") {
-        SettingRow("Brief, and checks every step", "Shorter replies, fewer tokens; it re-reads its edits and runs the checks before handing work back.") {
+        SettingRow("Brief, and checks every step", "Shorter replies and fewer tokens; re-reads its edits and runs the checks before handing work back.") {
             Toggle(prefs.brainStyle) { prefs.brainStyle = it; Helpers.writeSettings() }
         }
-        SettingRow("Long tool output", "Cut to its beginning and end; the full text goes to a file it can read in parts. Saves tokens.", last = true) {
+        SettingRow("Long tool output", "Cut to its beginning and end; the full text goes to a file it can read in parts. Saves tokens.") {
             Segmented(listOf("0" to "Keep", "8000" to "8k", "12000" to "12k", "20000" to "20k"), prefs.brainPrune) { prefs.brainPrune = it; Helpers.writeSettings() }
+        }
+        SettingRow("Time limit for commands", "Stops a command that hangs.", last = true) {
+            Segmented(COMMAND_LIMITS, prefs.commandMinutes) { prefs.commandMinutes = it; Helpers.writeSettings() }
+        }
+    }
+    Group("Pictures") {
+        SettingRow("Who draws them", when (prefs.pictures) {
+            "free" -> "Pollinations draws them, without an account and one at a time. It gets the description of the picture."
+            "off" -> "The agent doesn't make pictures."
+            else -> "Drawn with your key from Providers. Each picture costs money there."
+        }, last = true) {
+            Segmented(PICTURES, prefs.pictures) { prefs.pictures = it; Helpers.writeSettings() }
         }
     }
     Group("Helpers at once") {
@@ -283,3 +309,9 @@ internal fun exportMemory() {
     }.onFailure { Graph.hub.toasts.tryEmit("Couldn't export: ${it.message}") }
 }
 
+
+/** Minutes one command may run; "0" is no limit of ours. */
+/** Who draws when the agent makes a picture. A key costs money, so it is chosen here by hand. */
+val PICTURES = listOf("free" to "Free", "google" to "Google", "openai" to "OpenAI", "openrouter" to "OpenRouter", "off" to "Off") // i18n-ignore
+
+val COMMAND_LIMITS = listOf("2" to "2 min", "10" to "10 min", "30" to "30 min", "0" to "No limit")

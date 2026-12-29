@@ -156,7 +156,7 @@ Files the agent makes show as cards you can open or save to Downloads	Файлы
 First launch of the day	Первый запуск за день
 Five more minutes…	Ещё пять минуточек…
 Fix	Исправить
-Flat panels and Inter, like the desktop app	Плоские панели и Inter, как в приложении для ПК
+Flat panels and typ0, like the desktop app	Плоские панели и typ0, как в приложении для ПК
 Forecast for today:	Прогноз на сегодня:
 For example: Researcher (reads the code and finds what to change), Coder (makes the change), Reviewer (checks it and runs the tests).	Например: Исследователь (читает код и находит, что менять), Кодер (вносит правку), Ревьюер (проверяет и запускает тесты).
 Fork	Ответвить
@@ -2461,7 +2461,7 @@ Find in chat	Найти в чате
 Nothing	Нет
 Couldn't save the chat	Не удалось сохранить чат
 Chats, files and keys are kept on this computer. A message goes straight to the provider of the model you picked. We see none of it.	Чаты, файлы и ключи лежат на этом компьютере. Сообщение идёт прямо к провайдеру выбранной модели. Мы ничего из этого не видим.
-cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). The fonts Inter, Source Serif 4, Red Hat Display and JetBrains Mono are under the SIL Open Font License.	cl0udly это свободная программа под лицензией GNU GPL версии 3 или новее. Гарантий нет. Неофициальный клиент для OpenCode (MIT). Шрифты Inter, Source Serif 4, Red Hat Display и JetBrains Mono под лицензией SIL Open Font License.
+cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). The fonts typ0, Source Serif 4 and JetBrains Mono are under the SIL Open Font License.	cl0udly это свободная программа под лицензией GNU GPL версии 3 или новее. Гарантий нет. Неофициальный клиент для OpenCode (MIT). Шрифты typ0, Source Serif 4 и JetBrains Mono под лицензией SIL Open Font License.
 cl0udly will open by itself each time you log in.	cl0udly будет открываться сам при каждом входе в систему.
 On the phone	На телефоне
 created a file	создал файл
@@ -2509,3 +2509,78 @@ OpenCode's settings had a mistake. It's fixed, the server starts again	В нас
 A helper's file was broken. It's set aside, the server starts again	Файл помощника был испорчен. Он отложен в сторону, сервер запускается снова
 The chat database was damaged. The server starts with a new one, the old one is kept	База чатов повреждена. Сервер запускается с новой, старая сохранена
 The disk is full. Download caches are cleared, the server starts again	На диске кончилось место. Кеш загрузок очищен, сервер запускается снова
+Time limit for commands	Лимит времени для команд
+The last reply is still stopping. Try again in a moment.	Прошлый ответ ещё останавливается. Попробуй через пару секунд.
+The server refused the key	Сервер не принял ключ
+Custom provider	Свой провайдер
+2 min	2 мин
+10 min	10 мин
+30 min	30 мин
+Stops a command that hangs.	Останавливает зависшую команду.
+Any OpenAI or Anthropic compatible API, Ollama, your own server.	Любой API формата OpenAI или Anthropic, Ollama, свой сервер.
+Chat background	Фон чата
+Behind the messages in every chat	За сообщениями во всех чатах
+Dim the chat background	Приглушить фон чата
+Can you read this?	Это легко читать?
+If not, dim the picture a bit more.	Если нет, приглуши картинку сильнее.
+Small grey text looks like this.	Так выглядит мелкий серый текст.
+This picture can't be opened	Эту картинку не получается открыть
+Steps while it works	Шаги во время работы
+The whole list in the chat	Весь список в чате
+One line above the input	Одна строка над полем ввода
+Add now	По ходу
+When done	Когда закончит
+Stop and send	Остановить
+A message sent while it works	Сообщение во время работы
+Goes in while it works	Попадает в работу сразу
+Waits until it is done	Ждёт, пока закончит
+Stops it and goes in	Останавливает работу и отправляется
+Send now	Отправить сейчас
+Every picture will spend money from your key.	За каждую картинку будут списываться деньги с твоего ключа.
+Pictures	Картинки
+This model costs money	Эта модель платная
+Your key has no free use of this model	Бесплатно с твоим ключом эта модель не работает
+Your key's limit is used up	Лимит твоего ключа исчерпан
+This model was switched off	Эту модель отключили
+There is no money for it on your account:	На твоём счёте для неё нет денег:
+Add some there, or go on with a free model.	Пополни его там или продолжи с бесплатной моделью.
+Google gives this one only to keys with billing turned on. Its smaller models, the ones with Flash in the name, usually have free requests.	Google даёт её только ключам с включённой оплатой. У моделей поменьше, со словом Flash в названии, обычно есть бесплатные запросы.
+The provider counts requests for your key and stopped for now. It comes back later by itself; another model goes on right away.	Провайдер считает запросы твоего ключа и пока остановился. Позже всё заработает само, а другая модель продолжит сразу.
+Its provider no longer runs it. Pick another one.	Провайдер её больше не запускает. Выбери другую.
+Drawing a picture	Рисует картинку
+The picture wasn't finished	Картинка не дорисована
+Pollinations draws them, without an account and one at a time. It gets the description of the picture.	Рисует Pollinations, без аккаунта и по одной. Описание картинки уходит туда.
+The agent doesn't make pictures.	Агент не делает картинки.
+Drawn with your key from Providers. Each picture costs money there.	Рисует по твоему ключу из «Провайдеров». Каждая картинка там стоит денег.
+Who draws them	Кто рисует
+This model isn't available in your country	Эта модель недоступна в твоей стране
+Its provider doesn't serve it where you are. Pick another one.	Её провайдер не работает там, где ты сейчас. Выбери другую.
+Orchestra	Оркестр
+Solo	Соло
+Scout	Разведчик
+Builder	Мастер
+Checker	Проверяющий
+Reads the code and the web, finds what matters and reports it	Читает код и сайты, находит важное и рассказывает
+Makes the change: writes and edits the files	Делает саму работу: пишет и правит файлы
+Checks the work, runs it and the tests, lists what is wrong	Проверяет работу, запускает её и тесты, пишет, что не так
+1 player	1 музыкант
+Add a player	Добавить музыканта
+Start without asking	Начинать без вопросов
+Players on another model begin at once. Paid models spend your money	Музыканты на другой модели начинают сразу. Платные модели тратят твои деньги
+One agent does everything, step after step.	Всё делает один агент, шаг за шагом.
+cl0udly conducts: it splits a big task, the players work side by side, then the work is checked and put together. Small tasks it does alone.	cl0udly дирижирует: делит большую задачу, музыканты работают одновременно, потом всё проверяется и собирается вместе. Мелочи он делает сам.
+Scout, Builder and Checker on the chat's model	Разведчик, мастер и проверяющий на модели чата
+How cl0udly works, alone or with players. Each plays its own part and reports back; the score in the chat shows who worked and when.	Как работает cl0udly: один или с музыкантами. Каждый играет свою часть и докладывает, а партитура в чате показывает, кто и когда работал.
+Cut to its beginning and end; the full text goes to a file it can read in parts. Saves tokens.	Остаются начало и конец, полный текст лежит в файле, агент читает его по частям. Экономит токены.
+Could not update helpers	Не получилось обновить музыкантов
+New is paper and ink; Classic is the night sky with pixel clouds.	Новый: бумага и чернила. Классический: ночное небо с пиксельными облаками.
+Ctrl+= and Ctrl+− change it from anywhere.	Ctrl+= и Ctrl+− меняют его из любого места.
+OpenCode reaches the models. Free ones from OpenCode Zen work without a key; others need the provider's API key.	К моделям обращается OpenCode. Бесплатные из OpenCode Zen работают без ключа, остальным нужен API-ключ провайдера.
+Comma-separated ids; empty counts everything.	Идентификаторы через запятую. Пусто: считается всё.
+Remembered notes go with every message; off means nothing is read or saved.	Заметки из памяти идут с каждым сообщением. Если выключить, ничего не читается и не сохраняется.
+An orchestra: a big task is split between the Scout, the Builder and the Checker, and the score in the chat shows who worked and when. Settings, Orchestra	Оркестр: большую задачу делят Разведчик, Мастер и Проверяющий, а партитура в чате показывает, кто и когда работал. Настройки, Оркестр
+Pictures: ask for a photo, a logo or a wallpaper and it appears in the chat, for free	Картинки: попроси фото, логотип или обои, и они появятся в чате, бесплатно
+A message sent while it works can wait its turn, go in now, or stop the task and take its place	Сообщение во время работы может подождать очереди, уйти сразу или остановить задачу и встать на её место
+Your own picture behind the chat, and a time limit for commands that hang	Своя картинка на фоне чата и предел времени для зависших команд
+It repairs itself: a mistake in OpenCode's settings, a damaged database, a full disk	Чинит себя сам: ошибка в настройках OpenCode, повреждённая база, полный диск
+Fixed: a message sent again showed twice, silent free models are swapped after 45 seconds, and the card says why a model refused	Исправлено: повторно отправленное сообщение показывалось дважды, молчащая бесплатная модель меняется через 45 секунд, а карточка говорит, почему модель отказала

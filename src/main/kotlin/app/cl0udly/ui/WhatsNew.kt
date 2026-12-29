@@ -35,10 +35,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** This build's version; the "what's new" window and the update check go by it. */
-const val APP_VERSION = "0.0.1 beta-6"
+const val APP_VERSION = "0.0.1 beta-7"
 
 /** What each version brought, said simply, like on the phone. Add a line per feature when it lands. */
 private val NOTES: Map<String, List<String>> = mapOf(
+    "0.0.1 beta-7" to listOf(
+        "An orchestra: a big task is split between the Scout, the Builder and the Checker, and the score in the chat shows who worked and when. Settings, Orchestra",
+        "Pictures: ask for a photo, a logo or a wallpaper and it appears in the chat, for free",
+        "A message sent while it works can wait its turn, go in now, or stop the task and take its place",
+        "Your own picture behind the chat, and a time limit for commands that hang",
+        "It repairs itself: a mistake in OpenCode's settings, a damaged database, a full disk",
+        "Fixed: a message sent again showed twice, silent free models are swapped after 45 seconds, and the card says why a model refused",
+    ),
     "0.0.1 beta-6" to listOf(
         "What to do next: when the work is done, the cloud on the input offers the next step. Tab writes it in, the arrow sends it",
         "Ask for a setting in a chat, like \"make the text bigger\": cl0udly changes it, and the switch is right there",

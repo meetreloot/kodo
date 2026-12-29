@@ -66,8 +66,13 @@ fun Txt(
         if (raw) text else app.cl0udly.data.I18n.t(text), modifier = modifier, color = color, fontSize = size, fontWeight = weight, fontFamily = family ?: Oc.body,
         fontStyle = if (italic) androidx.compose.ui.text.font.FontStyle.Italic else null,
         maxLines = maxLines, overflow = TextOverflow.Ellipsis, textAlign = align, lineHeight = lineHeight,
+        // Material adds 0.5sp between letters unless told otherwise; typ0 has its spacing drawn in
+        letterSpacing = if (size.isSp) androidx.compose.ui.unit.TextUnit(sansTracking(size.value), androidx.compose.ui.unit.TextUnitType.Em) else TextUnit.Unspecified,
     )
 }
+
+/** typ0's tracking for a size in sp: none for text, up to -0.018em for large headings, never tighter. */
+fun sansTracking(sp: Float): Float = -(0.0009f * (sp - 15f)).coerceIn(0f, 0.018f)
 
 /** A click with a short press (scale and fade, ~100 ms) and a hand cursor. */
 fun Modifier.tap(enabled: Boolean = true, scale: Float = 0.97f, onClick: () -> Unit): Modifier = composed {

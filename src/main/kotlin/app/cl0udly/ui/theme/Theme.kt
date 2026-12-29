@@ -112,7 +112,7 @@ object Looks {
 
     // OpenCode desktop: tokens from the app's stylesheets (dark #151515, text #ededed, accent #9dbefe, Inter)
     val desktop = Look(
-        "desktop", "OpenCode, Desktop", "Flat panels and Inter, like the desktop app",
+        "desktop", "OpenCode, Desktop", "Flat panels and typ0, like the desktop app",
         pal(true, 0xFF151515, 0xFF101010, 0xFF1C1C1C, 0xFF262626, 0xFFEDEDED, 0xFF9B9B9B, 0xFF2C2C2C, 0xFF9DBEFE, 0xFF9DBEFE, 0xFF222222, 0xFF101010),
         pal(false, 0xFFFCFCFC, 0xFFF4F4F4, 0xFFF4F4F4, 0xFFEAEAEA, 0xFF171717, 0xFF6F6F6F, 0xFFDADADA, 0xFF3D6FE8, 0xFF3D6FE8, 0xFFF0F0F0, 0xFFF4F4F4),
         radius = 0.5f, radiusMax = 12f,
@@ -134,11 +134,18 @@ object Looks {
 
 private fun res(name: String, w: FontWeight) = Font(resource = "font/$name.ttf", weight = w)
 
-val InterFamily = FontFamily(res("inter_regular", FontWeight.Normal), res("inter_medium", FontWeight.Medium), res("inter_semibold", FontWeight.SemiBold), res("inter_semibold", FontWeight.Bold))
+/** typ0, the almost typeface (OFL, github.com/mistqkw/typ0): the calmer cut, for text, buttons and lists. */
+val SansFamily = FontFamily(res("typ0_regular", FontWeight.Normal), res("typ0_medium", FontWeight.Medium), res("typ0_bold", FontWeight.SemiBold), res("typ0_bold", FontWeight.Bold))
+/** typ0 is drawn smaller in its square than Inter was (lowercase 0.49em against 0.55em), so text is set a little larger. */
+private const val TYP0_SIZE = 1.03f
+/** typ0 Display: names and large headings. */
+val DisplayFamily = FontFamily(res("typ0_display_regular", FontWeight.Normal), res("typ0_display_medium", FontWeight.Medium), res("typ0_display_bold", FontWeight.SemiBold), res("typ0_display_bold", FontWeight.Bold))
 val SerifFamily = FontFamily(res("source_serif_regular", FontWeight.Normal), res("source_serif_semibold", FontWeight.Medium), res("source_serif_semibold", FontWeight.SemiBold))
 val SerifDisplay = FontFamily(res("source_serif_display", FontWeight.Normal), res("source_serif_semibold", FontWeight.SemiBold))
-/** Red Hat Display Bold: the lowercase cl0udly and almost marks (Latin only). */
-val MarkFamily = FontFamily(Font(resource = "font/red_hat_display_bold.otf", weight = FontWeight.Bold))
+/** typ0 Display Bold: the lowercase cl0udly and almost marks. */
+val MarkFamily = FontFamily(res("typ0_display_bold", FontWeight.Bold))
+/** typ0 has its spacing drawn in; tighter than this the letters touch. */
+const val MarkTracking = -0.018
 val JetBrainsMono = FontFamily(res("jetbrains_mono", FontWeight.Normal), res("jetbrains_mono", FontWeight.Medium), res("jetbrains_mono", FontWeight.Bold))
 
 val LocalOc = staticCompositionLocalOf { Looks.cloud.dark }
@@ -154,17 +161,17 @@ object Oc {
         @Composable @ReadOnlyComposable get() = when (edition) {
             "terminal" -> JetBrainsMono
             "claude" -> SerifDisplay
-            else -> InterFamily
+            else -> DisplayFamily
         }
     val body: FontFamily
         @Composable @ReadOnlyComposable get() = when (edition) {
             "terminal" -> JetBrainsMono
-            else -> InterFamily
+            else -> SansFamily
         }
     /** Replies: serif in Warm, like Claude. */
     val reply: FontFamily
         @Composable @ReadOnlyComposable get() = when (Graph.prefs.replyFont) {
-            "sans" -> InterFamily
+            "sans" -> SansFamily
             "serif" -> SerifFamily
             "mono" -> JetBrainsMono
             else -> when (edition) {
@@ -221,7 +228,7 @@ fun OcTheme(content: @Composable () -> Unit) {
     val dark = when (Graph.prefs.colorMode) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
     val look = Looks.of(Graph.prefs.edition)
     val colors = (if (dark) look.dark else look.light).tuned(Graph.prefs.amoled, Graph.prefs.accentColor)
-    val scale = when (Graph.prefs.textSize) { "smaller" -> 0.84f; "small" -> 0.92f; "large" -> 1.1f; "larger" -> 1.2f; "largest" -> 1.32f; else -> 1f }
+    val scale = when (Graph.prefs.textSize) { "smaller" -> 0.84f; "small" -> 0.92f; "large" -> 1.1f; "larger" -> 1.2f; "largest" -> 1.32f; else -> 1f } * if (Graph.prefs.edition == "terminal") 1f else TYP0_SIZE
     val d = LocalDensity.current
     val scheme = if (dark) darkColorScheme(background = colors.bg, surface = colors.surface, onSurface = colors.text, primary = colors.link)
     else lightColorScheme(background = colors.bg, surface = colors.surface, onSurface = colors.text, primary = colors.link)

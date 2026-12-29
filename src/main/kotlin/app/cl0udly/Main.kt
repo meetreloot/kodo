@@ -263,7 +263,7 @@ private fun AlmostIntro(t: Float, exit: Float) {
                         ch.toString(),
                         Modifier.graphicsLayer { alpha = k; translationY = (1f - k) * 12.dp.toPx() },
                         color = androidx.compose.ui.graphics.lerp(c.border, ink, k), fontSize = androidx.compose.ui.unit.TextUnit(40f, androidx.compose.ui.unit.TextUnitType.Sp),
-                        fontFamily = app.cl0udly.ui.theme.MarkFamily, letterSpacing = androidx.compose.ui.unit.TextUnit(-0.03f, androidx.compose.ui.unit.TextUnitType.Em),
+                        fontFamily = app.cl0udly.ui.theme.MarkFamily, letterSpacing = androidx.compose.ui.unit.TextUnit(app.cl0udly.ui.theme.MarkTracking.toFloat(), androidx.compose.ui.unit.TextUnitType.Em),
                     )
                 }
             }
@@ -275,7 +275,7 @@ private fun AlmostIntro(t: Float, exit: Float) {
         }
         androidx.compose.material3.Text(
             "almost", Modifier.align(Alignment.BottomCenter).padding(bottom = 56.dp).graphicsLayer { alpha = seg(t, 0.55f, 0.8f) },
-            color = c.textDim, fontSize = androidx.compose.ui.unit.TextUnit(15f, androidx.compose.ui.unit.TextUnitType.Sp), fontFamily = app.cl0udly.ui.theme.MarkFamily, letterSpacing = androidx.compose.ui.unit.TextUnit(-0.03f, androidx.compose.ui.unit.TextUnitType.Em),
+            color = c.textDim, fontSize = androidx.compose.ui.unit.TextUnit(15f, androidx.compose.ui.unit.TextUnitType.Sp), fontFamily = app.cl0udly.ui.theme.MarkFamily, letterSpacing = androidx.compose.ui.unit.TextUnit(app.cl0udly.ui.theme.MarkTracking.toFloat(), androidx.compose.ui.unit.TextUnitType.Em),
         )
     }
 }
