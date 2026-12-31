@@ -31,7 +31,8 @@ jobs:
       - name: Windows
         shell: bash
         run: |
-          ./gradlew packageMsi createDistributable --no-daemon
+          set -o pipefail
+          ./gradlew packageMsi createDistributable --no-daemon --stacktrace 2>&1 | tee gradle-build.log
           mkdir -p out
           cp build/compose/binaries/main/msi/*.msi "out/kodo-desktop-$TAG-windows-x64.msi"
           cd build/compose/binaries/main/app
@@ -41,6 +42,20 @@ jobs:
         if: failure()
         shell: bash
         run: cat build/compose/logs/*/*.txt || true
+
+      - name: Gradle log
+        if: always()
+        shell: bash
+        run: tail -n 300 gradle-build.log || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-logs
+          path: |
+            gradle-build.log
+            build/compose/logs/**
+          if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
         with:
