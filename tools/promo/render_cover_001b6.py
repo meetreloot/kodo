@@ -49,7 +49,7 @@ def text(x,y,s,f,track=0,fill=INK,fills=None):
 import subprocess
 fc=lambda q:subprocess.check_output(['fc-match','-f','%{file}',q],text=True)
 X=88*K
-text(X-4*K,214*K,'cl0udly',font(RH,150,800),-.035)
+text(X-4*K,214*K,'kodo',font(RH,150,800),-.035)
 text(X+2*K,280*K,'desktop v0.0.1 beta-6',font(fc('JetBrains Mono:style=Regular'),36),0,mix(.66))
 text(X,372*K,"Caught up with the phone.",font(RH,50,600),-.02)
 text(W*K-X-font(RH,30,700).getlength('almost')+6*K,214*K,'almost',font(RH,30,700),-.03,fills={5:mix(.4)})

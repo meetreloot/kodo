@@ -5,7 +5,7 @@
 #   assets/               files (optional)   libs/    .jar libraries (optional)
 set -e
 P=$(cd "${1:?usage: android-build.sh <project> [out.apk]}" && pwd)
-K="${CL0UDLY_KITS:-$HOME/.cl0udly/kits}/android"
+K="${KODO_KITS:-$HOME/.kodo/kits}/android"
 OUT="${2:-$P/app.apk}"; case "$OUT" in /*) ;; *) OUT="$PWD/$OUT";; esac
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
 if [ -n "$SDK" ]; then B=$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1); [ -n "$B" ] && PATH="$B:$PATH"; fi
@@ -31,7 +31,7 @@ java -Xmx${JAVA_MEM:-512m} -cp "$K/r8.jar" com.android.tools.r8.D8 --release --m
 zipalign -f -p 4 "$W/base.apk" "$W/aligned.apk"
 # one key for all your apps, kept: an update installs over the old version only when it is signed with the same one
 KEY="$K/key.jks"
-[ -f "$KEY" ] || keytool -genkeypair -keystore "$KEY" -storepass android -keypass android -alias app -keyalg RSA -keysize 2048 -validity 20000 -dname "CN=cl0udly" >/dev/null 2>&1
+[ -f "$KEY" ] || keytool -genkeypair -keystore "$KEY" -storepass android -keypass android -alias app -keyalg RSA -keysize 2048 -validity 20000 -dname "CN=kodo" >/dev/null 2>&1
 apksigner sign --ks "$KEY" --ks-pass pass:android --min-sdk-version "$MIN" --out "$W/signed.apk" "$W/aligned.apk"
 apksigner verify --min-sdk-version "$MIN" "$W/signed.apk"
 mkdir -p "$(dirname "$OUT")"; mv "$W/signed.apk" "$OUT"

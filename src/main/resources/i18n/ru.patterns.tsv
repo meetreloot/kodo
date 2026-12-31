@@ -154,7 +154,7 @@ Petted (\d+) times?, best rally (\d+)	Погладили: $1, лучший ро�
 Project notes, (\d+)	Заметки проекта, $1
 Add a fact to (.+)	Новый факт в «$1»
 YOU, (.+)	ТЫ, $1
-(cl0udly|OpenCode) can make mistakes\. Check important changes\.	$1 может ошибаться. Проверяй важные изменения.
+(kodo|OpenCode) can make mistakes\. Check important changes\.	$1 может ошибаться. Проверяй важные изменения.
 Patch, (\d+) files	Патч, файлов: $1
 Profile (.+) is on	Профиль $1 включён
 Running, OpenCode (\S+)	Работает, OpenCode $1
@@ -207,12 +207,12 @@ Remote, (.+)	Удалённо, $1
 (\d+)% used	использовано $1%
 Could not start a terminal: (.*)	Не получилось открыть терминал: $1
 Folder \(empty: plain chats, (.+)\)	Папка (пусто: обычные чаты, $1)
-cl0udly runs its own OpenCode (\S+) on this computer, like the phone app runs one inside itself\. Or it can join another computer's `opencode serve`\.	cl0udly запускает свой OpenCode $1 на этом компьютере, как приложение на телефоне держит его внутри себя. Или может подключиться к `opencode serve` на другом компьютере.
+kodo runs its own OpenCode (\S+) on this computer, like the phone app runs one inside itself\. Or it can join another computer's `opencode serve`\.	kodo запускает свой OpenCode $1 на этом компьютере, как приложение на телефоне держит его внутри себя. Или может подключиться к `opencode serve` на другом компьютере.
 (\S+), was OpenCode mobile, now on the computer too	$1, был OpenCode mobile, теперь и на компьютере
 For (.+)	Для $1
 OpenCode Go is on: (\d+) models\. Zen uses the same key\.	OpenCode Go включён: моделей $1. Zen работает с тем же ключом.
 Signed in: (\d+) OpenCode Go models	Вход выполнен: моделей OpenCode Go: $1
-Things cl0udly remembers about you between chats, kept as plain notes in (.+)\. Turn it off for one chat from the chat's menu\.	То, что cl0udly помнит о тебе между чатами, хранится обычными заметками в $1. Для одного чата отключается в меню чата.
+Things kodo remembers about you between chats, kept as plain notes in (.+)\. Turn it off for one chat from the chat's menu\.	То, что kodo помнит о тебе между чатами, хранится обычными заметками в $1. Для одного чата отключается в меню чата.
 Couldn't export: (.*)	Не получилось экспортировать: $1
 (\d+) sessions, updated (.+)	Сессий: $1, обновлено $2
 Frees up (.+)	Освободится $1
@@ -220,7 +220,7 @@ Frees up (.+)	Освободится $1
 Show in the model menu: tick the ones your key can use \((\d+) of (\d+)\)	Показывать в меню моделей: отметь те, что доступны ключу ($1 из $2)
 Limits from (\S+), the same as on the site, updated just now\. Costs by day and model are list prices, estimated\.	Лимиты с $1, как на сайте, обновлены только что. Расходы по дням и моделям посчитаны по прайсу, примерно.
 Limits from (\S+), the same as on the site, updated (\d+) min ago\. Costs by day and model are list prices, estimated\.	Лимиты с $1, как на сайте, обновлены $2 мин назад. Расходы по дням и моделям посчитаны по прайсу, примерно.
-(.+) tells no limits, so cl0udly shows what replies cost at list prices\.	$1 не сообщает лимиты, поэтому cl0udly показывает стоимость ответов по прайсу.
+(.+) tells no limits, so kodo shows what replies cost at list prices\.	$1 не сообщает лимиты, поэтому kodo показывает стоимость ответов по прайсу.
 (.+) tells no limits	$1 не сообщает лимиты
 (.+), from (\S+)	$1, данные $2
 Loaded the skill (.+)	Взял скилл $1

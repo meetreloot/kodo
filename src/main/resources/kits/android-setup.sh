@@ -3,7 +3,7 @@
 # On the phone (Ubuntu for ARM, where Google has no build tools) aapt2, zipalign and apksigner come from Ubuntu.
 # Safe to run again: only what is missing is fetched.
 set -e
-K="${CL0UDLY_KITS:-$HOME/.cl0udly/kits}/android"
+K="${KODO_KITS:-$HOME/.kodo/kits}/android"
 mkdir -p "$K"
 need=""
 command -v javac >/dev/null || need="$need openjdk-17-jdk-headless"

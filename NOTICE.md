@@ -1,7 +1,7 @@
 # Notice
 
-cl0udly
-Copyright (C) 2026 mistqkw and contributors
+kodo
+Copyright (C) 2026 meetreloot and contributors
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
@@ -13,16 +13,12 @@ If you modify this program, or any covered work, by linking or combining it with
 
 ## Name and logo
 
-The license covers the code. It does not give any right to the names "cl0udly" and "almost", the cl0udly logo or the mascot as marks. A fork is welcome, but please give it its own name and icon.
-
-## Earlier code
-
-Parts of this program come from cl0udly for Android, including code and translations contributed there under the MIT License, whose text is kept here:
+The license covers the code. It does not give any right to the names "kodo" and "almost", the kodo logo or the mascot as marks. A fork is welcome, but please give it its own name and icon.
 
 ```
 MIT License
 
-Copyright (c) 2026 mistqkw
+Copyright (c) 2026 meetreloot
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

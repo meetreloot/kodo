@@ -1,7 +1,7 @@
 #!/bin/bash
 # Game libraries kept on the device, so games work without the internet: Phaser 3 (2D) and three.js (3D), both MIT.
 set -e
-K="${CL0UDLY_KITS:-$HOME/.cl0udly/kits}/games"
+K="${KODO_KITS:-$HOME/.kodo/kits}/games"
 mkdir -p "$K"
 get() { # url file sha256
   if [ -f "$2" ] && echo "$3  $2" | sha256sum -c --status; then return; fi
