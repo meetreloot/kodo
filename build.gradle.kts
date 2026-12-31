@@ -22,18 +22,10 @@ dependencies {
 compose.desktop {
     application {
         mainClass = "app.kodo.MainKt"
-        jvmArgs.set(listOf("-Xmx256m", "-Dawt.useSystemAAFontSettings=on"))
         nativeDistributions {
             targetFormats(TargetFormat.Msi)
             packageName = "kodo"
             packageVersion = "0.0.1"
-            windows {
-                iconFile.set(project.file("packaging/icon.ico"))
-                menu = true
-                shortcut = true
-                perUserInstall = true
-                upgradeUuid = "6f1c2b0e-8a43-4d57-9a2e-c10d1e5b7a01"
-            }
         }
     }
 }
