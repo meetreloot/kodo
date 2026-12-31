@@ -8,7 +8,8 @@ plugins {
 version = "0.0.1"
 
 dependencies {
-    implementation("org.jetbrains.compose.desktop:desktop-current-os:1.12.1")
+    // Windows x64 only: the plugin resolves this accessor to org.jetbrains.compose.desktop:desktop-jvm-windows-x64
+    implementation(compose.desktop.windows_x64)
     // material3 has its own version line: 1.12.0-alpha03 is the one Compose Multiplatform 1.12.1 ships
     implementation("org.jetbrains.compose.material3:material3:1.12.0-alpha03")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.11.0")
