@@ -191,7 +191,7 @@ class OpenCodeApi(private val prefs: Prefs) {
             if (!r.isSuccessful) throw IOException("health ${r.code}")
             (OcJson.parseToJsonElement(text) as? JsonObject)?.str("version") ?: throw IOException("health 200 but no version")
         } else {
-            val r = healthHttp.newCall(request("/global/health").build())
+            val r = healthHttp.newCall(request("/global/health").build()).execute()
             val text = r.body.use { it.string() }
             if (!r.isSuccessful) throw ApiException(r.code, "health ${r.code}")
             (OcJson.parseToJsonElement(text) as? JsonObject)?.takeIf { it.bool("healthy") == true }?.str("version")
@@ -310,7 +310,7 @@ class OpenCodeApi(private val prefs: Prefs) {
     }.getOrDefault(emptyMap())
 
     suspend fun messages(id: String, directory: String?, limit: Int = 300): List<MessageWithParts> =
-        parseMessages(unwrap(call("GET", "/session/$id/message", dir(directory) + mapOf("limit" to limit.toString())) ?: JsonArray(emptyList())))
+        parseMessages(unwrap(call("GET", "/session/$id/message", dir(directory) + mapOf("limit" to limit.toString())) ?: JsonArray(emptyList()))!!)
 
     suspend fun todos(id: String, directory: String?): JsonArray =
         unwrap(call("GET", "/session/$id/todo", dir(directory))) as? JsonArray ?: JsonArray(emptyList())
@@ -526,7 +526,7 @@ class OpenCodeApi(private val prefs: Prefs) {
     }
 
     /** The server's default working directory (for a remote device, where the app has no projects of its own). */
-    suspend fun serverDirectory(): String? = unwrap(call("GET", "/path"))?.str("directory")
+    suspend fun serverDirectory(): String? = (unwrap(call("GET", "/path")) as? JsonObject)?.str("directory")
 
     suspend fun projects(): JsonArray = unwrap(call("GET", "/project")) as? JsonArray ?: JsonArray(emptyList())
 
