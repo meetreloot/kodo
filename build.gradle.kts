@@ -9,7 +9,8 @@ version = "0.0.1"
 
 dependencies {
     implementation("org.jetbrains.compose.desktop:desktop-current-os:1.12.1")
-    implementation("org.jetbrains.compose.material3:material3:1.12.1")
+    // material3 has its own version line: 1.12.0-alpha03 is the one Compose Multiplatform 1.12.1 ships
+    implementation("org.jetbrains.compose.material3:material3:1.12.0-alpha03")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
@@ -20,10 +21,18 @@ dependencies {
 compose.desktop {
     application {
         mainClass = "app.kodo.MainKt"
+        jvmArgs += listOf("-Xmx256m", "-Dawt.useSystemAAFontSettings=on")
         nativeDistributions {
-            targetFormats(TargetFormat.Msi)
+            targetFormats(org.jetbrains.compose.desktop.application.dsl.TargetFormat.Msi)
             packageName = "kodo"
             packageVersion = "0.0.1"
+            windows {
+                iconFile.set(project.file("packaging/icon.ico"))
+                menu = true
+                shortcut = true
+                perUserInstall = true
+                upgradeUuid = "6f1c2b0e-8a43-4d57-9a2e-c10d1e5b7a01"
+            }
         }
     }
 }
