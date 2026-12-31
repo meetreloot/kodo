@@ -10,8 +10,8 @@ kotlin { jvmToolchain(17) }
 version = "0.0.1"
 
 dependencies {
-    implementation(compose.desktop.currentOs)
-    implementation(compose.material3)
+    implementation("org.jetbrains.compose.desktop:desktop-current-os:1.12.1")
+    implementation("org.jetbrains.compose.material3:material3:1.12.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
