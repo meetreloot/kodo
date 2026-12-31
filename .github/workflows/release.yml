@@ -48,11 +48,15 @@ jobs:
         shell: pwsh
         run: |
           $log = if (Test-Path gradle-build.log) { @(Get-Content gradle-build.log | ForEach-Object { $_ -replace "`r", "" }) } else { @("no gradle log") }
-          $hits = @($log | Select-String -Pattern 'Exception|Caused by|What went wrong|Could not|^e: |FAILED|Error' | Select-Object -First 25 | ForEach-Object { $_.Line })
-          $lines = @("== key lines ==") + $hits + @("== first lines ==") + ($log | Select-Object -First 25)
-          $msg = ($lines -join "`n") -replace '%', '%25' -replace "`n", '%0A'
-          if ($msg.Length -gt 8000) { $msg = $msg.Substring(0, 8000) }
-          Write-Output "::error title=Gradle failure::$msg"
+          $errs = @($log | Where-Object { $_ -match '^e: |^w: .*error' })
+          $hits = @($log | Select-String -Pattern 'Exception|Caused by|What went wrong|Could not|FAILED' | Select-Object -First 15 | ForEach-Object { $_.Line })
+          $all = @("== key lines ==") + $hits + @("== compile errors: $($errs.Count) ==") + $errs
+          for ($c = 0; $c -lt $all.Count; $c += 12) {
+            $chunk = $all[$c..([Math]::Min($c + 11, $all.Count - 1))] -join "`n"
+            $msg = ($chunk -replace '%', '%25' -replace "`n", '%0A')
+            if ($msg.Length -gt 7000) { $msg = $msg.Substring(0, 7000) }
+            Write-Output "::error title=Gradle failure $c::$msg"
+          }
 
       - name: Gradle log
         if: always()

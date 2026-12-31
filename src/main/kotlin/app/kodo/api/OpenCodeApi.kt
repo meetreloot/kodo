@@ -95,7 +95,7 @@ class OpenCodeApi(private val prefs: Prefs) {
     private suspend fun dir(d: String?): Map<String, String?> =
         if (version2()) mapOf("location[directory]" to d) else mapOf("directory" to d)
 
-    private fun request(path: String, query: Map<String, String?> = emptyMap()): Request.Builder {
+    internal fun request(path: String, query: Map<String, String?> = emptyMap()): Request.Builder {
         val url = (baseUrl + path).toHttpUrl().newBuilder().apply {
             query.forEach { (k, v) -> if (v != null) addQueryParameter(k, v) }
         }.build()
