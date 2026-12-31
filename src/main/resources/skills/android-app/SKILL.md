@@ -5,15 +5,15 @@ description: "Build a real Android app (an APK the user installs) right here, wi
 
 # Android app
 
-The build kit is in `~/.cl0udly/kits`: shell scripts that need no Gradle and little memory.
+The build kit is in `~/.kodo/kits`: shell scripts that need no Gradle and little memory.
 
 ## 1. Set up once
 
-If `~/.cl0udly/kits/android/ready` is missing, tell the user it takes a download of a few hundred megabytes (Java, and
+If `~/.kodo/kits/android/ready` is missing, tell the user it takes a download of a few hundred megabytes (Java, and
 Android's API from Google under the Android SDK License, developer.android.com/studio/terms) and ask before starting. Then:
 
 ```bash
-nohup bash ~/.cl0udly/kits/android-setup.sh > /tmp/android-setup.log 2>&1 &
+nohup bash ~/.kodo/kits/android-setup.sh > /tmp/android-setup.log 2>&1 &
 ```
 
 Look at the log with `tail` until it says `Ready` or stops with an error.
@@ -21,7 +21,7 @@ Look at the log with `tail` until it says `Ready` or stops with an error.
 ## 2. Choose the way
 
 - **A page or a game** (most ideas): write it as HTML, CSS and JavaScript in one folder with `index.html`, all files local, no CDN. Then:
-  `bash ~/.cl0udly/kits/android-web.sh <web folder> <project> "<Name>" com.me.name [portrait|landscape|any]`
+  `bash ~/.kodo/kits/android-web.sh <web folder> <project> "<Name>" com.me.name [portrait|landscape|any]`
 - **A native app** (notifications, widgets, sensors, background work): Java with the plain Android API. A project is
   `AndroidManifest.xml` (with `package`, `versionCode`, `versionName`; every launcher activity `android:exported="true"`),
   `src/`, `res/`, and optionally `assets/` and `libs/*.jar`. Java 8 syntax, no Kotlin, no AndroidX or Compose, no `R` from libraries:
@@ -30,12 +30,12 @@ Look at the log with `tail` until it says `Ready` or stops with an error.
 ## 3. Build
 
 ```bash
-bash ~/.cl0udly/kits/android-build.sh <project> /root/outbox/<name>.apk
+bash ~/.kodo/kits/android-build.sh <project> /root/outbox/<name>.apk
 ```
 
 (On a computer put the APK in the project's folder instead of `/root/outbox`.) Read the errors, fix, build again until it
 prints `Done`. For an update raise `versionCode` in the manifest: it installs over the old one because all your apps are signed with the
-same key, `~/.cl0udly/kits/android/key.jks`. Never delete that file.
+same key, `~/.kodo/kits/android/key.jks`. Never delete that file.
 
 ## 4. Make it look finished
 

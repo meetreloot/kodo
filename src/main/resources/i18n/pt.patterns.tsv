@@ -154,7 +154,7 @@ Petted (\d+) times?, best rally (\d+)	Carinhos: $1, melhor rally: $2
 Project notes, (\d+)	Notas do projeto, $1
 Add a fact to (.+)	Novo fato em “$1”
 YOU, (.+)	VOCÊ, $1
-(cl0udly|OpenCode) can make mistakes\. Check important changes\.	O $1 pode errar. Confira as alterações importantes.
+(kodo|OpenCode) can make mistakes\. Check important changes\.	O $1 pode errar. Confira as alterações importantes.
 Patch, (\d+) files	Patch, $1 arquivos
 Profile (.+) is on	Perfil $1 ativado
 Running, OpenCode (\S+)	Rodando, OpenCode $1
@@ -207,12 +207,12 @@ Remote, (.+)	Remoto, $1
 (\d+)% used	$1% usado
 Could not start a terminal: (.*)	Não deu para iniciar um terminal: $1
 Folder \(empty: plain chats, (.+)\)	Pasta (vazio: chats comuns, $1)
-cl0udly runs its own OpenCode (\S+) on this computer, like the phone app runs one inside itself\. Or it can join another computer's `opencode serve`\.	O cl0udly roda o próprio OpenCode $1 neste computador, como o app do celular roda um dentro dele. Ou pode se juntar ao `opencode serve` de outro computador.
+kodo runs its own OpenCode (\S+) on this computer, like the phone app runs one inside itself\. Or it can join another computer's `opencode serve`\.	O kodo roda o próprio OpenCode $1 neste computador, como o app do celular roda um dentro dele. Ou pode se juntar ao `opencode serve` de outro computador.
 (\S+), was OpenCode mobile, now on the computer too	$1, era o OpenCode mobile, agora no computador também
 For (.+)	Para $1
 OpenCode Go is on: (\d+) models\. Zen uses the same key\.	O OpenCode Go está ativo: $1 modelos. O Zen usa a mesma chave.
 Signed in: (\d+) OpenCode Go models	Conectado: $1 modelos do OpenCode Go
-Things cl0udly remembers about you between chats, kept as plain notes in (.+)\. Turn it off for one chat from the chat's menu\.	O que o cl0udly lembra sobre você entre os chats, guardado como notas simples em $1. Desligue para um chat pelo menu do chat.
+Things kodo remembers about you between chats, kept as plain notes in (.+)\. Turn it off for one chat from the chat's menu\.	O que o kodo lembra sobre você entre os chats, guardado como notas simples em $1. Desligue para um chat pelo menu do chat.
 Couldn't export: (.*)	Não deu para exportar: $1
 (\d+) sessions, updated (.+)	$1 sessões, atualizado $2
 Frees up (.+)	Libera $1
@@ -220,7 +220,7 @@ Frees up (.+)	Libera $1
 Show in the model menu: tick the ones your key can use \((\d+) of (\d+)\)	Mostrar no menu de modelos: marque os que sua chave pode usar ($1 de $2)
 Limits from (\S+), the same as on the site, updated just now\. Costs by day and model are list prices, estimated\.	Limites do $1, os mesmos do site, atualizados agora mesmo. Os custos por dia e modelo são preços de tabela, estimados.
 Limits from (\S+), the same as on the site, updated (\d+) min ago\. Costs by day and model are list prices, estimated\.	Limites do $1, os mesmos do site, atualizados há $2 min. Os custos por dia e modelo são preços de tabela, estimados.
-(.+) tells no limits, so cl0udly shows what replies cost at list prices\.	$1 não informa limites, então o cl0udly mostra o custo das respostas pelo preço de tabela.
+(.+) tells no limits, so kodo shows what replies cost at list prices\.	$1 não informa limites, então o kodo mostra o custo das respostas pelo preço de tabela.
 (.+) tells no limits	$1 não informa limites
 (.+), from (\S+)	$1, dados de $2
 Loaded the skill (.+)	Carregou a skill $1

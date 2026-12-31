@@ -18,4 +18,4 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "cl0udly-desktop"
+rootProject.name = "kodo-desktop"

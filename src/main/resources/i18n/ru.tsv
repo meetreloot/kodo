@@ -2,7 +2,7 @@
 5 hours	5 часов
 7 days	7 дней
 About	О приложении
-About cl0udly	О cl0udly
+About kodo	О kodo
 Access	Доступ
 Account	Аккаунт
 Achievement unlocked:	Достижение получено:
@@ -80,7 +80,7 @@ Charging	Зарядка
 Charging and low battery	Зарядка и низкий заряд
 Chat	Чат
 Chats	Чаты
-Chat with cl0udly and play ping-pong	Поболтать с cl0udly и сыграть в пинг-понг
+Chat with kodo and play ping-pong	Поболтать с kodo и сыграть в пинг-понг
 Checking for updates…	Проверяю обновления…
 Classic	Классика
 Clear all memory	Стереть всю память
@@ -218,7 +218,7 @@ Interrupted	Прервано
 Interrupted: 	Прервано: 
 I promise I'm not a ghost.	Честно, я не привидение.
 I see dead code.	Я вижу мёртвый код.
-It's a-me, cl0udly.	Это я, cl0udly.
+It's a-me, kodo.	Это я, kodo.
 It's dangerous to code alone.	Кодить в одиночку опасно.
 It's just a refactor.	Это всего лишь рефакторинг.
 It's not a bug, it's a weather event.	Это не баг, это погодное явление.
@@ -292,7 +292,7 @@ Narrow	Узко
 Neutral grey, like the desktop app on this PC	Нейтральный серый, как приложение на этом ПК
 New	Новый
 New chat	Новый чат
-New games with the cloud in Settings → cl0udly	Новые игры с облачком в Настройки → cl0udly
+New games with the cloud in Settings → kodo	Новые игры с облачком в Настройки → kodo
 New line	Новая строка
 New task	Новая задача
 Next	Далее
@@ -341,7 +341,7 @@ Open in default browser	Открыть в браузере по умолчани
 Open links in built-in browser	Открывать ссылки во встроенном браузере
 Open links in the built-in browser	Открывать ссылки во встроенном браузере
 Opens Changes when a session edits files.	Открывает «Изменения», когда сессия правит файлы.
-Opens cl0udly when you log in.	Открывает cl0udly при входе в систему.
+Opens kodo when you log in.	Открывает kodo при входе в систему.
 Open the folder	Открыть папку
 Outfit	Наряд
 Outfits	Наряды
@@ -492,7 +492,7 @@ Text size	Размер текста
 That's nice.	Приятно.
 That tickles!	Щекотно!
 The agent runs in a Linux container (Ubuntu via proot) right on your device, no computer needed. 	Агент работает в Linux-контейнере (Ubuntu через proot) прямо на устройстве, компьютер не нужен. 
-The assistant is cl0udly	Ассистент: cl0udly
+The assistant is kodo	Ассистент: kodo
 The cloud is fine.	С облачком всё в порядке.
 The cloud is just someone else's phone.	Облако это просто чужой телефон.
 The floor is lava.	Пол это лава.
@@ -554,8 +554,8 @@ What are we building today?	Что строим сегодня?
 What are we making?	Что делаем?
 What it remembers	Что помнит
 What shall we write today?	Что напишем сегодня?
-What should cl0udly call you?	Как cl0udly к вам обращаться?
-What should cl0udly know about you?	Что cl0udly стоит знать о вас?
+What should kodo call you?	Как kodo к вам обращаться?
+What should kodo know about you?	Что kodo стоит знать о вас?
 What's new	Что нового
 What's the case?	Что случилось?
 What's the plan?	Какой план?
@@ -581,7 +581,7 @@ Writing	Пишет
 Yes, delete all notes	Да, удалить все заметки
 You	Вы
 You came to visit!	Ты пришёл в гости!
-Your cl0udly	Ваш cl0udly
+Your kodo	Ваш kodo
 your computer	ваш компьютер
 You're up to date	У вас последняя версия
 Your name	Ваше имя
@@ -612,7 +612,7 @@ Go back to the previous version	Вернуть прошлую версию
 Go back	Вернуть
 No previous version yet	Прошлой версии пока нет
 the models did not load	модели не загрузились
-the cl0udly plugin did not load	плагин cl0udly не загрузился
+the kodo plugin did not load	плагин kodo не загрузился
 no opencode binary in the archive	в архиве нет opencode
 it did not start	она не запустилась
 Remember this?	Запомнить это?
@@ -635,7 +635,7 @@ OpenCode updates itself, and you can go back to the previous version in Server s
 A dot on the menu breathes while the agent works and turns blue when the task is done	Точка на меню мерцает, пока агент работает, и становится синей, когда задача готова
 Russian and English, voice talk with the cloud, a task timeline and limit warnings	Русский и английский, голосовой разговор с облачком, таймлайн задачи и предупреждения о лимитах
 Settings and every section are in every look now	Настройки и все разделы теперь есть в любом стиле
-cl0udly on the computer: chats, Code with projects, a terminal, a browser and files side by side	cl0udly на компьютере: чаты, Code с проектами, терминал, браузер и файлы рядом
+kodo on the computer: chats, Code with projects, a terminal, a browser and files side by side	kodo на компьютере: чаты, Code с проектами, терминал, браузер и файлы рядом
 Sub-agents work as a team: add them in the model picker, they know the whole conversation	Саб-агенты работают командой: добавляй их в выборе модели, они знают весь разговор
 Memory as a graph in the sidebar, plus import and export (a memory zip from Claude works too)	Память в виде графа в боковой панели, плюс импорт и экспорт (подходит и архив памяти из Claude)
 OpenCode updates itself, and you can go back to the previous version in Settings → Server	OpenCode обновляется сам, а в «Настройки → Сервер» можно вернуть прошлую версию
@@ -765,15 +765,15 @@ Apply a theme someone sent you	Применить тему, которую пр�
 Paste	Вставить
 Reflect	Итоги
 No chats in this time yet. Come back after a few.	За это время чатов ещё нет. Загляните, когда наберётся несколько.
-Your time with cl0udly	Ваше время с cl0udly
+Your time with kodo	Ваше время с kodo
 Most active day	Самый активный день
 Peak hour	Пиковый час
-Days with cl0udly	Дней с cl0udly
+Days with kodo	Дней с kodo
 Longest streak	Самая длинная серия
 Chats per day	Чатов в день
 What about	О чём
 Folders	Папки
-cl0udly can put this into words: it starts a chat with these numbers and your chat names.	cl0udly может описать это словами: откроется чат с этими цифрами и названиями ваших чатов.
+kodo can put this into words: it starts a chat with these numbers and your chat names.	kodo может описать это словами: откроется чат с этими цифрами и названиями ваших чатов.
 Write my summary	Подвести итоги
 Starting…	Запускаю…
 Research	Исследования
@@ -837,7 +837,7 @@ Let's noodle	Давай подумаем
 What needs fixing?	Что починить?
 from opencode.ai	данные opencode.ai
 estimated on this computer	примерно, по этому компьютеру
-No OpenCode Go key, so cl0udly estimates: it adds up the list price of every reply that went through this computer.	Ключа OpenCode Go нет, поэтому cl0udly считает сам, примерно: складывает цену по прайсу каждого ответа через этот компьютер.
+No OpenCode Go key, so kodo estimates: it adds up the list price of every reply that went through this computer.	Ключа OpenCode Go нет, поэтому kodo считает сам, примерно: складывает цену по прайсу каждого ответа через этот компьютер.
 By model, last 30 days, estimated	По моделям за 30 дней, примерно
 Go limits come from opencode.ai: the same percents as the console	Лимиты Go берутся с opencode.ai: те же проценты, что в консоли
 Sending is smooth: no jumps with text or pictures, the reply types out evenly	Отправка без рывков с текстом и картинками, ответ печатается ровно
@@ -884,7 +884,7 @@ Files in this chat	Файлы в этом чате
 Nothing changed yet.	Пока ничего не изменено.
 Dictate, or hold to talk	Диктовать или удерживать, чтобы говорить
 Major bug fix: error 413 with Pollinations, crashes, the input hiding a draft	Большая починка: ошибка 413 с Pollinations, вылеты, поле ввода прятало черновик
-Reflect: your time with cl0udly over a week, a month or a year	Reflect: твоё время с cl0udly за неделю, месяц или год
+Reflect: your time with kodo over a week, a month or a year	Reflect: твоё время с kodo за неделю, месяц или год
 Tabs at the bottom, chats grouped by day, state or folder, a small + menu	Вкладки снизу, чаты по дням, состоянию или папкам, маленькое меню +
 Your own server, agent editing, profiles, integrations, plots, edit or undo a message	Свой сервер, правка агентов, профили, интеграции, графики, правка и отмена сообщения
 All of it is in Settings → Layout, each one can be turned off	Всё это в Настройки → Раскладка, любое можно выключить
@@ -910,8 +910,8 @@ Space used in Local server: see where it went and free it up	«Занято ме
 The agent knows your time zone	Агент знает твой часовой пояс
 Signing in to OpenCode no longer drops you back to the start on Xiaomi and other phones	Вход в OpenCode больше не выкидывает на начальный экран на Xiaomi и других телефонах
 A long model name no longer shrinks the send button	Длинное имя модели больше не сжимает кнопку отправки
-cl0udly has a new look	У cl0udly новый вид
-cl0udly is updated	cl0udly обновился
+kodo has a new look	У kodo новый вид
+kodo is updated	kodo обновился
 Calm paper colors, bigger menus, smoother chat. Made in the almost style.	Спокойные бумажные цвета, крупнее меню, плавнее чат. В стиле almost.
 Here is what changed in this version.	Вот что изменилось в этой версии.
 Got it	Понятно
@@ -1089,7 +1089,7 @@ Files that OpenCode creates in your sessions will show up here.	Файлы, ко
 Find and fix a bug in my project	Найди и исправь баг в моём проекте
 Find it in the OpenCode console under API Keys. It starts with “sk-”.	Найди его в консоли OpenCode в разделе API Keys. Он начинается с “sk-”.
 Finish in your browser	Заверши в браузере
-First rule of cl0udly:	Первое правило cl0udly:
+First rule of kodo:	Первое правило kodo:
 Fit more on the screen	Больше на экране
 Fixed: the "OK" error and the used-up free limit with GitHub Copilot, broken replies from GPT-OSS	Исправлено: ошибка "OK" и исчерпанный бесплатный лимит с GitHub Copilot, сломанные ответы от GPT-OSS
 Folder name	Название папки
@@ -1131,7 +1131,7 @@ Haptic feedback	Тактильный отклик
 Hats, snow and confetti on the right days	Шляпы, снег и конфетти в нужные дни
 Have you tried turning it off	Пробовал выключить?
 Help me choose between two options	Помоги выбрать из двух вариантов
-Hi! I'm cl0udly.	Привет! Я cl0udly.
+Hi! I'm kodo.	Привет! Я kodo.
 Hi! This is how I'll read replies aloud.	Привет! Так я буду читать ответы вслух.
 Hi, I'm OpenCode	Привет, я OpenCode
 Higher effort means more thorough responses, but takes longer and uses your limits faster.	Больше усилий: ответы подробнее, но дольше и быстрее тратятся лимиты.
@@ -1304,7 +1304,7 @@ Pictures/OpenCode	Картинки/OpenCode
 Pinned on top	Закреплено сверху
 Plan mode	Режим плана
 Plan my week from a messy list	Распланируй мою неделю из беспорядочного списка
-Play with cl0udly while you wait ›	Поиграй с cl0udly, пока ждёшь ›
+Play with kodo while you wait ›	Поиграй с kodo, пока ждёшь ›
 Pollinations no longer works without a key. Pick another model.	Pollinations больше не работает без ключа. Выбери другую модель.
 Português (Brasil)	Португальский (Бразилия)
 Progress on lock screen	Прогресс на экране блокировки
@@ -1429,7 +1429,7 @@ Tell it something	Скажи ему что-нибудь
 Temperature 0–2 (empty: the model's default)	Температура 0–2 (пусто: значение модели по умолчанию)
 That didn't work	Не сработало
 That doesn't look like an OpenCode key.	Это не похоже на ключ OpenCode.
-That's not a cl0udly connection code	Это не код подключения cl0udly
+That's not a kodo connection code	Это не код подключения kodo
 The app can't show this kind of file.	Приложение не может показать такой файл.
 The app speaks Russian and English: pick it in Settings → Language	Приложение говорит по-русски и по-английски: выбери язык в Настройки → Язык
 The archive is too big	Архив слишком большой
@@ -1561,8 +1561,8 @@ browsing the web	просмотр сайтов
 by almost	почти на
 can make mistakes. Check important changes.	может ошибаться. Проверяй важные изменения.
 chat model	чат-модель
-cl0udly classic	cl0udly classic
-cl0udly on the home screen	cl0udly на главном экране
+kodo classic	kodo classic
+kodo on the home screen	kodo на главном экране
 code omitted.	код опущен.
 d MMM	d MMM
 didn't accept the sign-in	не принял вход
@@ -1626,7 +1626,7 @@ with a pull request.	с пул-реквестом.
 worries not found.	забот не найдено.
 you always talk about your task.	ты всегда говоришь о своей задаче.
 Only when you say "remember…"	Только когда скажешь «запомни…»
-Bots and bridges: a Telegram or Discord bot that answers with your agent, a webhook, anything. Their chats show in the chat list with the history. Ask cl0udly to "make a Telegram bot integration" and it appears here.	Боты и мосты: бот в Telegram или Discord, который отвечает твоим агентом, вебхук, что угодно. Их чаты видны в списке чатов с историей. Попроси cl0udly «сделай интеграцию с ботом Telegram», и она появится здесь.
+Bots and bridges: a Telegram or Discord bot that answers with your agent, a webhook, anything. Their chats show in the chat list with the history. Ask kodo to "make a Telegram bot integration" and it appears here.	Боты и мосты: бот в Telegram или Discord, который отвечает твоим агентом, вебхук, что угодно. Их чаты видны в списке чатов с историей. Попроси kodo «сделай интеграцию с ботом Telegram», и она появится здесь.
 friend	друг
 Hi, {name}.	Привет, {name}.
 Hey, {name}.	Эй, {name}.
@@ -1761,7 +1761,7 @@ Saved as global AGENTS.md, applies to every project.	Сохранено как �
 Everything OpenCode supports in opencode.json: models, agents, MCP, permissions, formatters, instructions, keybinds. Changes are merged and applied at once.	Всё, что OpenCode понимает в opencode.json: модели, агенты, MCP, разрешения, форматтеры, инструкции, горячие клавиши. Изменения сливаются с текущими и применяются сразу.
 Chat deleted	Чат удалён
 Progress	Прогресс
-cl0udly on the web	cl0udly в интернете
+kodo on the web	kodo в интернете
 Made by almost	Сделано almost
 Other apps from the same hands	Другие приложения тех же рук
 Telegram channel	Telegram-канал
@@ -1832,7 +1832,7 @@ GitHub is having trouble right now. Try again later.	У GitHub сейчас пр
 No connection to GitHub. Check the internet and try again.	Нет связи с GitHub. Проверь интернет и попробуй снова.
 News, test builds and the chat	Новости, тестовые сборки и чат
 Support the project	Поддержать проект
-Help keep cl0udly going	Помоги cl0udly развиваться
+Help keep kodo going	Помоги kodo развиваться
 Easy	Легко
 Hard	Сложно
 The model's provider blocked this reply	Провайдер модели заблокировал ответ
@@ -1847,7 +1847,7 @@ Show your latest photos here	Показывать здесь последние 
 Each chat keeps the model you picked in it	Чат помнит модель, выбранную в нём
 The phone couldn't look up the provider's address. Check the internet, or turn off the VPN or Private DNS for a moment.	Телефон не смог узнать адрес провайдера. Проверь интернет или ненадолго выключи VPN или частный DNS.
 No connection to the provider	Нет связи с провайдером
-OpenCode's server caps the built-in free models, and waiting doesn't always help. Another free model or your own provider goes on right away. A VPN shares its address with other people, and the cap counts all of them. Add cl0udly to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on.	Сервер OpenCode ограничивает встроенные бесплатные модели, и ожидание помогает не всегда. Другая бесплатная модель или свой провайдер продолжат сразу. VPN делит свой адрес с другими людьми, и лимит считает всех вместе. Добавь cl0udly в исключения VPN (раздельное туннелирование): бесплатные модели пойдут с твоего адреса, а VPN останется включённым.
+OpenCode's server caps the built-in free models, and waiting doesn't always help. Another free model or your own provider goes on right away. A VPN shares its address with other people, and the cap counts all of them. Add kodo to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on.	Сервер OpenCode ограничивает встроенные бесплатные модели, и ожидание помогает не всегда. Другая бесплатная модель или свой провайдер продолжат сразу. VPN делит свой адрес с другими людьми, и лимит считает всех вместе. Добавь kodo в исключения VPN (раздельное туннелирование): бесплатные модели пойдут с твоего адреса, а VPN останется включённым.
 VPN settings	Настройки VPN
 When the provider drops a reply midway, the agent carries on by itself	Если провайдер оборвал ответ, агент сам продолжит с того же места
 Show more	Показать ещё
@@ -1916,9 +1916,9 @@ Read:	Прочитал:
 1 hour	1 час
 2 hours	2 часа
 "Mode" follows the chat's permission mode.	«Режим» следует режиму разрешений чата.
-Reply to cl0udly…	Ответить cl0udly…
+Reply to kodo…	Ответить kodo…
 Reply to OpenCode…	Ответить OpenCode…
-A VPN shares its address with other people, and the cap counts all of them. Add cl0udly to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on.	VPN делит адрес с другими людьми, и лимит считает всех вместе. Добавь cl0udly в исключения VPN (раздельное туннелирование), и бесплатные модели пойдут с твоего адреса, а VPN останется включённым.
+A VPN shares its address with other people, and the cap counts all of them. Add kodo to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on.	VPN делит адрес с другими людьми, и лимит считает всех вместе. Добавь kodo в исключения VPN (раздельное туннелирование), и бесплатные модели пойдут с твоего адреса, а VPN останется включённым.
 Remote control	Удалённое управление
 Address, e.g. 192.168.0.5:4096	Адрес, например 192.168.0.5:4096
 Runs:	Запускает:
@@ -1939,9 +1939,9 @@ Read	Прочитал
 Searched	Искал
 Opened	Открыл
 Helper:	Помощник:
-cl0udly, winter	cl0udly, зима
-cl0udly, winter light	cl0udly, зима, светлая
-cl0udly, light	cl0udly, светлая
+kodo, winter	kodo, зима
+kodo, winter light	kodo, зима, светлая
+kodo, light	kodo, светлая
 Reminder	Напоминание
 Notification	Уведомление
 Show a notification on the phone right now	Показать уведомление на телефоне прямо сейчас
@@ -1966,13 +1966,13 @@ Battery, charging, network, local time and free storage of the phone	Батар�
 404:	404:
 Houston,	Хьюстон,
 You?	А ты?
-cl0udly.	cl0udly.
+kodo.	kodo.
 like 127.0.0.1.	как 127.0.0.1.
 {name}. Where to?	{name}. Куда летим?
 The agent runs in a Linux container (Ubuntu via proot) right on your device, no computer needed. Setup downloads about 110 MB once.	Агент работает в Linux-контейнере (Ubuntu через proot) прямо на устройстве, компьютер не нужен. Настройка один раз скачивает около 110 МБ.
-cl0udly is still working	cl0udly ещё работает
+kodo is still working	kodo ещё работает
 It went to the tray so the agent can finish. Quit from the cloud's menu to stop it.	Он ушёл в трей, чтобы агент закончил. Чтобы остановить, выйди через меню облачка.
-cl0udly is still here	cl0udly всё ещё здесь
+kodo is still here	kodo всё ещё здесь
 It keeps working in the tray. Right-click the cloud to quit.	Он продолжает работать в трее. Чтобы выйти, нажми правой кнопкой на облачко.
 Tailscale: from anywhere	Tailscale: откуда угодно
 git took too long	git отвечал слишком долго
@@ -1980,9 +1980,9 @@ git didn't start	git не запустился
 Mega search is done	Мега-поиск закончен
 The reply is ready	Ответ готов
 Could not load sessions	Не получилось загрузить сессии
-cl0udly needs your OK	cl0udly ждёт твоего разрешения
+kodo needs your OK	kodo ждёт твоего разрешения
 A session	Сессия
-cl0udly ran into an error	cl0udly столкнулся с ошибкой
+kodo ran into an error	kodo столкнулся с ошибкой
 Could not start a chat	Не получилось начать чат
 Could not send	Не получилось отправить
 Could not fork	Не получилось ответвить
@@ -2006,7 +2006,7 @@ Could not start	Не получилось запустить
 The server stopped, restarting…	Сервер остановился, перезапускаю…
 May do without asking (Mode follows the chat's permission mode)	Может делать без спроса («Режим» следует режиму разрешений чата)
 Loading…	Загрузка…
-Reply to cl0udly	Ответить cl0udly
+Reply to kodo	Ответить kodo
 thought	подумал
 ran a command	выполнил команду
 ran %d commands	выполнил команд: %d
@@ -2030,14 +2030,14 @@ No models yet	Моделей пока нет
 Add a provider in Settings → Models	Добавь провайдера в Настройках → Модели
 Manual	Вручную
 Permission mode	Режим разрешений
-cl0udly asks before running commands or editing files.	cl0udly спрашивает, прежде чем выполнять команды или менять файлы.
-cl0udly goes on by itself and never stops to ask.	cl0udly работает сам и не останавливается, чтобы спросить.
+kodo asks before running commands or editing files.	kodo спрашивает, прежде чем выполнять команды или менять файлы.
+kodo goes on by itself and never stops to ask.	kodo работает сам и не останавливается, чтобы спросить.
 Folder	Папка
 Not found	Не найдено
 This file is gone.	Этого файла больше нет.
 This file can't play here.	Этот файл здесь не воспроизводится.
 Play in the system player	Открыть в системном плеере
-cl0udly can't show this kind of file.	cl0udly не умеет показывать такие файлы.
+kodo can't show this kind of file.	kodo не умеет показывать такие файлы.
 Open with the system app	Открыть системным приложением
 Looking…	Смотрю…
 Nothing yet.	Пока ничего.
@@ -2061,7 +2061,7 @@ Write a small program that 	Напиши небольшую программу, 
 Life stuff	Жизнь
 Give me ideas for 	Подкинь идей для 
 Pick a project	Выбери проект
-cl0udly works inside a folder: reads the code, runs commands, edits files.	cl0udly работает внутри папки: читает код, выполняет команды, меняет файлы.
+kodo works inside a folder: reads the code, runs commands, edits files.	kodo работает внутри папки: читает код, выполняет команды, меняет файлы.
 Open a folder…	Открыть папку…
 Project or folder	Проект или папка
 Recent	Недавние
@@ -2073,7 +2073,7 @@ Starts a new chat, keeps this one	Начинает новый чат, этот �
 Nothing to copy here	Здесь нечего копировать
 OpenCode docs	Документация OpenCode
 Search chats, messages and memory	Поиск по чатам, сообщениям и памяти
-Ask cl0udly anything	Спроси cl0udly о чём угодно
+Ask kodo anything	Спроси kodo о чём угодно
 Environment	Окружение
 Local, OpenCode on this computer	Локально, OpenCode на этом компьютере
 Input	Вход
@@ -2087,10 +2087,10 @@ Tokens	Токены
 Cost	Стоимость
 Started	Начало
 To-dos	Задачи
-Drive this computer's sessions from cl0udly on your phone: answer, approve, watch the helpers. At home over Wi-Fi, anywhere through Tailscale.	Управляй сессиями этого компьютера из cl0udly на телефоне: отвечай, разрешай, следи за помощниками. Дома по Wi-Fi, откуда угодно через Tailscale.
+Drive this computer's sessions from kodo on your phone: answer, approve, watch the helpers. At home over Wi-Fi, anywhere through Tailscale.	Управляй сессиями этого компьютера из kodo на телефоне: отвечай, разрешай, следи за помощниками. Дома по Wi-Fi, откуда угодно через Tailscale.
 No network found	Сеть не найдена
-Scan with cl0udly on the phone: it opens this chat	Отсканируй в cl0udly на телефоне: откроется этот чат
-Scan with cl0udly on the phone	Отсканируй в cl0udly на телефоне
+Scan with kodo on the phone: it opens this chat	Отсканируй в kodo на телефоне: откроется этот чат
+Scan with kodo on the phone	Отсканируй в kodo на телефоне
 Copy link	Скопировать ссылку
 New code	Новый код
 New code: phones with the old one are out. Scan again.	Новый код: телефоны со старым отключены. Отсканируй заново.
@@ -2122,17 +2122,17 @@ No folders here	Здесь нет папок
 Empty folder	Пустая папка
 Click files to pick them, double-click opens one	Щёлкай по файлам, чтобы выбрать, двойной щелчок открывает
 Open this folder	Открыть эту папку
-A prompt sent at a set time, in a new chat: "check the repo and tell me what failed", "summarize today's news". It runs while cl0udly is open, in the tray too.	Запрос, который отправляется в заданное время в новый чат: «проверь репозиторий и скажи, что упало», «перескажи новости за сегодня». Работает, пока cl0udly открыт, в том числе из трея.
+A prompt sent at a set time, in a new chat: "check the repo and tell me what failed", "summarize today's news". It runs while kodo is open, in the tray too.	Запрос, который отправляется в заданное время в новый чат: «проверь репозиторий и скажи, что упало», «перескажи новости за сегодня». Работает, пока kodo открыт, в том числе из трея.
 next	следующий
 off	выкл.
 Name, e.g. Morning check	Название, например Утренняя проверка
 What to ask	Что спросить
-cl0udly style	Стиль cl0udly
+kodo style	Стиль kodo
 What the sidebar shows and in what order. New chat and More always stay.	Что показывает боковая панель и в каком порядке. «Новый чат» и «Ещё» остаются всегда.
 Customize	Настроить
 Pinned chats	Закреплённые чаты
 Server status	Состояние сервера
-The little cloud lives on the home screen in the cl0udly look. It is the same one as on the phone.	Облачко живёт на главном экране в оформлении cl0udly. То же самое, что на телефоне.
+The little cloud lives on the home screen in the kodo look. It is the same one as on the phone.	Облачко живёт на главном экране в оформлении kodo. То же самое, что на телефоне.
 Click it, double-click it, hold it, drag it, rub it back and forth, or shake the cursor over it.	Щёлкни, дважды щёлкни, зажми, перетащи, потри туда-сюда или потряси над ним курсором.
 Life	Жизнь
 Eyes follow the cursor	Глаза следят за курсором
@@ -2159,7 +2159,7 @@ Another computer	Другой компьютер
 Address of `opencode serve` (OpenCode 1.x) and its password.	Адрес `opencode serve` (OpenCode 1.x) и его пароль.
 Password	Пароль
 Use this computer	Использовать этот компьютер
-cl0udly for desktop	cl0udly для компьютера
+kodo for desktop	kodo для компьютера
 The agent itself: anomalyco/opencode, MIT.	Сам агент: anomalyco/opencode, MIT.
 Data	Данные
 Nothing counted yet	Пока ничего не посчитано
@@ -2183,7 +2183,7 @@ OpenCode key	Ключ OpenCode
 Key saved	Ключ сохранён
 Anthropic, OpenAI, Google, OpenRouter and more, with your own keys.	Anthropic, OpenAI, Google, OpenRouter и другие, со своими ключами.
 Open Models	Открыть модели
-Tell cl0udly about yourself, or add a note below.	Расскажи cl0udly о себе или добавь заметку ниже.
+Tell kodo about yourself, or add a note below.	Расскажи kodo о себе или добавь заметку ниже.
 Add a note	Добавить заметку
 I prefer short answers in Russian	Мне нравятся короткие ответы по-русски
 Import memory: a .zip or .md files	Импорт памяти: .zip или файлы .md
@@ -2296,8 +2296,8 @@ AI model	Модель ИИ
 Thinks longer, talks better	Думает дольше, болтает лучше
 Difficulty	Сложность
 Your color	Ваш цвет
-cl0udly comments on your moves. You can turn it off during the game too.	cl0udly комментирует ваши ходы. Выключить можно и во время партии.
-Play against cl0udly or an AI model	Против cl0udly или модели ИИ
+kodo comments on your moves. You can turn it off during the game too.	kodo комментирует ваши ходы. Выключить можно и во время партии.
+Play against kodo or an AI model	Против kodo или модели ИИ
 Rally the ball against the cloud	Отбивай мяч против облачка
 times petted	раз погладили
 best ping-pong rally	рекорд в пинг-понге
@@ -2321,8 +2321,8 @@ Dictation needs the internet right now	Диктовке сейчас нужен 
 Dictation in this language isn't available on this phone	Диктовка на этом языке недоступна на этом телефоне
 Dictation stopped. Try again	Диктовка остановилась. Попробуй ещё раз
 No integrations yet	Интеграций пока нет
-Ask cl0udly in a chat to make one. They live in ~/.config/opencode/integrations inside the environment.	Попроси cl0udly в чате сделать её. Они лежат в ~/.config/opencode/integrations внутри окружения.
-Ask cl0udly in a chat to make one.	Попроси cl0udly в чате сделать её.
+Ask kodo in a chat to make one. They live in ~/.config/opencode/integrations inside the environment.	Попроси kodo в чате сделать её. Они лежат в ~/.config/opencode/integrations внутри окружения.
+Ask kodo in a chat to make one.	Попроси kodo в чате сделать её.
 Where they live	Где они лежат
 Connectors give the agent extra tools: databases, browsers, docs.	Коннекторы дают агенту дополнительные инструменты: базы данных, браузеры, документацию.
 No chat, project or memory has these words.	Ни в чатах, ни в проектах, ни в памяти нет этих слов.
@@ -2344,7 +2344,7 @@ Side menu and layout	Боковое меню и раскладка
 Sections, tabs, chat groups, the + menu	Разделы, вкладки, группы чатов, меню +
 Snow, frost and the New Year, 1 December to 15 January	Снег, иней и Новый год, с 1 декабря по 15 января
 How the cloud reacts, outfits	Как реагирует облачко, наряды
-Your year with cl0udly	Ваш год с cl0udly
+Your year with kodo	Ваш год с kodo
 Days, hours and what you talked about	Дни, часы и о чём вы говорили
 Winter icons in the app	Зимние значки в приложении
 Snowflakes, fir trees and a jingle bell in place of the usual icons inside the app	Снежинки, ёлки и колокольчик вместо обычных значков внутри приложения
@@ -2354,7 +2354,7 @@ Tabs, the chat list, the message field, code	Вкладки, список чат
 How the cloud reacts, outfits, the mini game	Как реагирует облачко, наряды, мини-игра
 Bots in messengers	Боты в мессенджерах
 Get started	Начать
-Hi, I'm cl0udly	Привет, я cl0udly
+Hi, I'm kodo	Привет, я kodo
 An agent that writes and runs code, right on this phone.	Агент, который пишет и запускает код прямо на этом телефоне.
 An agent that writes and runs code, right on this computer.	Агент, который пишет и запускает код прямо на этом компьютере.
 Code, files and a terminal	Код, файлы и терминал
@@ -2385,7 +2385,7 @@ Undo history cleared	История отмены очищена
 OpenCode's database couldn't update. Settings, Server: Repair the database (a copy of the old one is kept).	База OpenCode не смогла обновиться. Настройки, Сервер: «Починить базу» (копия старой сохранится).
 The server keeps stopping.	Сервер всё время останавливается.
 See the log in Settings, Server.	Смотри лог в Настройках, Сервер.
-Another cl0udly runs the server, but it doesn't answer. Close the other window and restart.	Сервер запущен другим окном cl0udly, но не отвечает. Закрой то окно и перезапусти.
+Another kodo runs the server, but it doesn't answer. Close the other window and restart.	Сервер запущен другим окном kodo, но не отвечает. Закрой то окно и перезапусти.
 Your key can't use this model	Твой ключ не может использовать эту модель
 The provider lists it, but your plan or key doesn't include it. Hide it from the menu and pick another.	Провайдер её показывает, но в твой тариф или ключ она не входит. Скрой её из меню и выбери другую.
 Hidden. Settings, Models brings it back	Скрыто. Вернуть можно в Настройках, Модели
@@ -2422,7 +2422,7 @@ Copy set	Копия набора
 Save as .md	Сохранить как .md
 Import .md or .txt	Импорт .md или .txt
 Too big for instructions	Слишком большой для инструкций
-cl0udly takes	cl0udly занимает
+kodo takes	kodo занимает
 Most of it can go without touching your chats, projects or settings:	Большую часть можно убрать, не трогая чаты, проекты и настройки:
 Download caches	Кэши загрузок
 Undo history	История отмены
@@ -2430,17 +2430,17 @@ past edits can't be undone after	старые правки потом не от�
 Settings, Server shows it any time.	В любой момент это видно в Настройках, Сервер.
 Not now	Не сейчас
 Freed	Освобождено
-Support cl0udly	Поддержать cl0udly
+Support kodo	Поддержать kodo
 GitHub Sponsors, monthly or once	GitHub Sponsors, раз в месяц или разово
 Buy me a coffee	Угостить кофе
 Ko-fi, card or PayPal	Ko-fi, картой или PayPal
-cl0udly has a question	У cl0udly вопрос
+kodo has a question	У kodo вопрос
 Save to memory	Сохранить в память
 Update my memory from this conversation: save what is lasting and worth remembering about me and my projects, briefly. Don't save what is already there.	Обнови мою память по этому разговору: коротко сохрани то, что надолго и стоит помнить обо мне и моих проектах. Не сохраняй то, что уже есть.
 Answer questions by itself	Отвечать на вопросы самому
 When a question waits 10 minutes with no answer, the agent picks the best option and goes on	Если вопрос ждёт ответа 10 минут, агент выбирает лучший вариант и продолжает
 This provider	Этот провайдер
-No limits from the plan itself, so cl0udly estimates: it adds up the list price of every reply that went through this computer.	Тариф не сообщает лимиты, поэтому cl0udly считает сам: складывает цену по прайсу каждого ответа через этот компьютер.
+No limits from the plan itself, so kodo estimates: it adds up the list price of every reply that went through this computer.	Тариф не сообщает лимиты, поэтому kodo считает сам: складывает цену по прайсу каждого ответа через этот компьютер.
 Plan of the model in use	Тариф модели, которая сейчас в работе
 ChatGPT, Claude, Copilot and Go limits are read from the plan itself	Лимиты ChatGPT, Claude, Copilot и Go берутся у самого тарифа
 Retry with deeper thinking	Подумать глубже
@@ -2451,7 +2451,7 @@ restarted	перезапущено
 Save and restart	Сохранить и перезапустить
 Attached	Прикреплено
 A scheduled task didn't run	Задача по расписанию не запустилась
-Open cl0udly and try again	Открой cl0udly и попробуй ещё раз
+Open kodo and try again	Открой kodo и попробуй ещё раз
 Version	Версия
 No server in the middle	Без сервера посередине
 Where to find us	Где нас найти
@@ -2461,8 +2461,8 @@ Find in chat	Найти в чате
 Nothing	Нет
 Couldn't save the chat	Не удалось сохранить чат
 Chats, files and keys are kept on this computer. A message goes straight to the provider of the model you picked. We see none of it.	Чаты, файлы и ключи лежат на этом компьютере. Сообщение идёт прямо к провайдеру выбранной модели. Мы ничего из этого не видим.
-cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). The fonts typ0, Source Serif 4 and JetBrains Mono are under the SIL Open Font License.	cl0udly это свободная программа под лицензией GNU GPL версии 3 или новее. Гарантий нет. Неофициальный клиент для OpenCode (MIT). Шрифты typ0, Source Serif 4 и JetBrains Mono под лицензией SIL Open Font License.
-cl0udly will open by itself each time you log in.	cl0udly будет открываться сам при каждом входе в систему.
+kodo is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). The fonts typ0, Source Serif 4 and JetBrains Mono are under the SIL Open Font License.	kodo это свободная программа под лицензией GNU GPL версии 3 или новее. Гарантий нет. Неофициальный клиент для OpenCode (MIT). Шрифты typ0, Source Serif 4 и JetBrains Mono под лицензией SIL Open Font License.
+kodo will open by itself each time you log in.	kodo будет открываться сам при каждом входе в систему.
 On the phone	На телефоне
 created a file	создал файл
 created %d files	создал файлов: %d
@@ -2488,17 +2488,17 @@ Empty answer from the server	Сервер прислал пустой ответ
 The server is taking too long to answer	Сервер слишком долго не отвечает
 Suggest what to do next	Подсказывать, что дальше
 Buttons under a reply when a piece of work is done	Кнопки под ответом, когда работа сделана
-Turn on Autostart for cl0udly, or this phone stops it in the background	Включи автозапуск для cl0udly, иначе телефон остановит его в фоне
+Turn on Autostart for kodo, or this phone stops it in the background	Включи автозапуск для kodo, иначе телефон остановит его в фоне
 Autostart	Автозапуск
-This phone has a switch of its own that stops apps in the background. Turn it on for cl0udly	У этого телефона свой переключатель, который останавливает приложения в фоне. Включи его для cl0udly
-This phone stops apps by itself. Turn the switch on for cl0udly	Этот телефон сам останавливает приложения. Включи переключатель для cl0udly
+This phone has a switch of its own that stops apps in the background. Turn it on for kodo	У этого телефона свой переключатель, который останавливает приложения в фоне. Включи его для kodo
+This phone stops apps by itself. Turn the switch on for kodo	Этот телефон сам останавливает приложения. Включи переключатель для kodo
 Reload	Обновить
 Publish on the web	Опубликовать в интернете
 Something broke on this page	На странице что-то сломалось
 The page shows an error, fix it:	На странице ошибка, исправь её:
 This week	На этой неделе
 What to do next: when the work is done, the cloud on the input offers the next step. Tab writes it in, the arrow sends it	Что делать дальше: когда работа готова, облачко на поле ввода предлагает следующий шаг. Tab вписывает его, стрелка отправляет
-Ask for a setting in a chat, like "make the text bigger": cl0udly changes it, and the switch is right there	Попроси о настройке в чате, например «сделай текст крупнее»: cl0udly поменяет её, и переключатель будет тут же
+Ask for a setting in a chat, like "make the text bigger": kodo changes it, and the switch is right there	Попроси о настройке в чате, например «сделай текст крупнее»: kodo поменяет её, и переключатель будет тут же
 Watch it write: a file appears line by line, the plan stands in the chat, code has clear colors	Видно, как он пишет: файл появляется строка за строкой, план стоит в чате, у кода понятные цвета
 Find in chat (Ctrl+F), and the whole chat saved as Markdown	Поиск в чате (Ctrl+F) и весь чат файлом Markdown
 Built-in skills for websites, 3D and web animation, and one that reads your past chats	Встроенные скиллы для сайтов, 3D и веб-анимации, и ещё один, который читает прошлые чаты
@@ -2568,9 +2568,9 @@ Add a player	Добавить музыканта
 Start without asking	Начинать без вопросов
 Players on another model begin at once. Paid models spend your money	Музыканты на другой модели начинают сразу. Платные модели тратят твои деньги
 One agent does everything, step after step.	Всё делает один агент, шаг за шагом.
-cl0udly conducts: it splits a big task, the players work side by side, then the work is checked and put together. Small tasks it does alone.	cl0udly дирижирует: делит большую задачу, музыканты работают одновременно, потом всё проверяется и собирается вместе. Мелочи он делает сам.
+kodo conducts: it splits a big task, the players work side by side, then the work is checked and put together. Small tasks it does alone.	kodo дирижирует: делит большую задачу, музыканты работают одновременно, потом всё проверяется и собирается вместе. Мелочи он делает сам.
 Scout, Builder and Checker on the chat's model	Разведчик, мастер и проверяющий на модели чата
-How cl0udly works, alone or with players. Each plays its own part and reports back; the score in the chat shows who worked and when.	Как работает cl0udly: один или с музыкантами. Каждый играет свою часть и докладывает, а партитура в чате показывает, кто и когда работал.
+How kodo works, alone or with players. Each plays its own part and reports back; the score in the chat shows who worked and when.	Как работает kodo: один или с музыкантами. Каждый играет свою часть и докладывает, а партитура в чате показывает, кто и когда работал.
 Cut to its beginning and end; the full text goes to a file it can read in parts. Saves tokens.	Остаются начало и конец, полный текст лежит в файле, агент читает его по частям. Экономит токены.
 Could not update helpers	Не получилось обновить музыкантов
 New is paper and ink; Classic is the night sky with pixel clouds.	Новый: бумага и чернила. Классический: ночное небо с пиксельными облаками.

@@ -14,8 +14,8 @@ What the player does, what makes them lose, why they try again. Pick the look: a
 ## 2. The tools
 
 - **Plain canvas** for simple 2D (arcade, puzzle, cards). No download, the smallest and fastest.
-- **Phaser 3** for many sprites, physics, tile maps; **three.js** for 3D. They live in `~/.cl0udly/kits/games`. If `ready` is missing there,
-  run `bash ~/.cl0udly/kits/games-setup.sh` (2 MB). Copy the file you use into the game's folder (three.js needs both `three.module.min.js` and `three.core.min.js`). Never link a CDN: the game must work offline.
+- **Phaser 3** for many sprites, physics, tile maps; **three.js** for 3D. They live in `~/.kodo/kits/games`. If `ready` is missing there,
+  run `bash ~/.kodo/kits/games-setup.sh` (2 MB). Copy the file you use into the game's folder (three.js needs both `three.module.min.js` and `three.core.min.js`). Never link a CDN: the game must work offline.
 
 One folder: `index.html`, `game.js`, `assets/`. Draw art in code or as SVG, unless the user gives pictures. Use only sounds you make with WebAudio or that the user gives.
 
