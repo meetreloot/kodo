@@ -55,3 +55,4 @@ object Tray {
     /** A notification from the tray icon (Windows shows it as a toast). */
     fun balloon(title: String, text: String) { awtIcon?.displayMessage(title, text, java.awt.TrayIcon.MessageType.NONE) }
 
+}

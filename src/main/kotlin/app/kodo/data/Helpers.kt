@@ -171,14 +171,11 @@ object Helpers {
      * Where the agent is: on the phone it knows from the phone tools; here it is told it runs on the
      * user's own computer, with what that allows, so it doesn't act like it's in a sandbox.
      */
-    private fun place(): String {
-        val home = System.getProperty("user.home")
-        val de = System.getenv("XDG_CURRENT_DESKTOP").orEmpty().ifBlank { System.getenv("DESKTOP_SESSION").orEmpty() }
-        val os = System.getProperty("os.name")
+    private fun place(): String =
+        "You run on the user's own Windows computer (home: ${System.getProperty("user.home")}). " +
             "Ask before anything that touches the system itself (sudo, packages, services, deleting outside the project).\n" +
             "You can manage your helper subagents yourself: edit ${teamFile.absolutePath} (members: name, role, model \"provider/model\", on true|false; max). " +
             "Add, rename, switch off or change a helper's model there; it applies from the next message. Tell the user what you changed."
-    }
 
     /** kodo-brain.json for the plugin: rules on or off, the cut length, helpers with their prices. */
     fun writeSettings(configDir: File = Paths.opencodeConfig) {

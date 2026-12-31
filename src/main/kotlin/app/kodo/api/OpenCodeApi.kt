@@ -11,6 +11,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -190,7 +191,7 @@ class OpenCodeApi(private val prefs: Prefs) {
             if (!r.isSuccessful) throw IOException("health ${r.code}")
             (OcJson.parseToJsonElement(text) as? JsonObject)?.str("version") ?: throw IOException("health 200 but no version")
         } else {
-            val r = healthHttp.newCall(request("/global/health")).build()
+            val r = healthHttp.newCall(request("/global/health").build())
             val text = r.body.use { it.string() }
             if (!r.isSuccessful) throw ApiException(r.code, "health ${r.code}")
             (OcJson.parseToJsonElement(text) as? JsonObject)?.takeIf { it.bool("healthy") == true }?.str("version")
@@ -236,7 +237,7 @@ class OpenCodeApi(private val prefs: Prefs) {
 
     /** [roots]: chats only, without the helper sessions their agents started (those count toward [limit] otherwise). */
     suspend fun listSessions(directory: String? = null, limit: Int = 300, search: String? = null, roots: Boolean = false): List<Session> = runCatching {
-        val el = unwrap(call("GET", "/session", dir(d) + mapOf("limit" to limit.toString(), "search" to search, "roots" to if (roots) "true" else null))) ?: JsonArray(emptyList())
+        val el = unwrap(call("GET", "/session", dir(directory) + mapOf("limit" to limit.toString(), "search" to search, "roots" to if (roots) "true" else null))) ?: JsonArray(emptyList())
         val arr = (el as? JsonArray) ?: JsonArray(emptyList())
         OcJson.decodeFromJsonElement(ListSerializer(Session.serializer()), el).mapIndexed { i, s ->
             var fixed = s
@@ -261,7 +262,7 @@ class OpenCodeApi(private val prefs: Prefs) {
     }
 
     suspend fun getSession(id: String, directory: String?): Session =
-        OcJson.decodeFromJsonElement(Session.serializer(), unwrap(call("GET", "/session/$id", dir(directory))!!))
+        OcJson.decodeFromJsonElement(Session.serializer(), unwrap(call("GET", "/session/$id", dir(directory)))!!)
 
     suspend fun renameSession(id: String, directory: String?, title: String) {
         call("PATCH", "/session/$id", dir(directory), buildJsonObject { put("title", title) })
@@ -301,10 +302,10 @@ class OpenCodeApi(private val prefs: Prefs) {
         val v2 = version2()
         val el = unwrap(call("GET", if (v2) "/session/active" else "/session/status", dir(directory))) as? JsonObject
         el?.mapNotNull { (k, v) ->
-            (v as? JsonObject)?.let { st ->
-                // 2.x: { sessionID, status: { type, message? } } → the type goes to the top level
-                if (v2) JsonObject(st + ("type" to st.obj("status")?.str("type") ?: JsonPrimitive("idle"))) else st
-            }.let { k to it }
+            val st = v as? JsonObject ?: return@mapNotNull null
+            // 2.x: { sessionID, status: { type, message? } } -> the type goes to the top level
+            val out = if (v2) JsonObject(st + ("type" to JsonPrimitive(st.obj("status")?.str("type") ?: "idle"))) else st
+            k to out
         }?.toMap().orEmpty()
     }.getOrDefault(emptyMap())
 
@@ -328,13 +329,14 @@ class OpenCodeApi(private val prefs: Prefs) {
         variant: String?,
         system: String? = null,
     ) {
-        val textParts = parts.filter { it.type == "text" && it.text.isNotBlank() }.map { it.text }.joinToString("\n")
-        val fileParts = parts.filter { it.type == "file" }.mapNotNull { p ->
-            p.raw.str("url")?.takeIf { it.isNotBlank() }?.let { url ->
+        val partObjs = parts.mapNotNull { it as? JsonObject }
+        val textParts = partObjs.filter { it.str("type") == "text" }.mapNotNull { it.str("text")?.takeIf { t -> t.isNotBlank() } }.joinToString("\n")
+        val fileParts = partObjs.filter { it.str("type") == "file" }.mapNotNull { p ->
+            p.str("url")?.takeIf { it.isNotBlank() }?.let { url ->
                 buildJsonObject {
                     put("url", url)
-                    p.raw.str("filename")?.let { put("name", it) }
-                    p.raw.str("mime")?.let { put("mime", it) }
+                    p.str("filename")?.let { put("name", it) }
+                    p.str("mime")?.let { put("mime", it) }
                 }
             }
         }
@@ -393,7 +395,7 @@ class OpenCodeApi(private val prefs: Prefs) {
 
     suspend fun replyQuestion(requestId: String, directory: String?, answers: List<List<String>>) {
         call("POST", "/form/$requestId/reply", dir(directory), buildJsonObject {
-            putJsonObject("answer") { answers.flatten().indexed().forEach { (i, v) -> put("a$i", v) } }
+            putJsonObject("answer") { answers.flatten().forEachIndexed { i, v -> put("a$i", v) } }
         })
     }
 
@@ -413,14 +415,15 @@ class OpenCodeApi(private val prefs: Prefs) {
         val prov = call("GET", "/provider", q) as? JsonArray ?: JsonArray(emptyList())
         val models = (call("GET", "/model", q) as? JsonArray ?: JsonArray(emptyList())).mapNotNull { it as? JsonObject }
         val byProvider = models.groupBy { it.str("providerID") ?: it.str("provider") ?: "" }
-        val providers = prov.mapNotNull { o ->
+        val providers = prov.mapNotNull { el ->
+            val o = el as? JsonObject ?: return@mapNotNull null
             ProviderInfo(
                 id = o.str("id") ?: "",
                 name = o.str("name") ?: o.str("id") ?: "",
                 env = o.arr("env")?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty(),
-                models = (byProvider[o.str("id") ?: ""] ?: emptyList()).associateWith {
-                    OcJson.decodeFromJsonElement(ModelInfo.serializer(), it)
-                }.toMap(),
+                models = (byProvider[o.str("id") ?: ""] ?: emptyList()).associate { m ->
+                    (m.str("id") ?: "") to OcJson.decodeFromJsonElement(ModelInfo.serializer(), m)
+                },
             )
         }
         val default = call("GET", "/model/default", q) as? JsonObject
