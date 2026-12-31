@@ -47,11 +47,11 @@ jobs:
         if: failure()
         shell: pwsh
         run: |
-          $log = if (Test-Path gradle-build.log) { Get-Content gradle-build.log } else { @("no gradle log") }
-          $i = [array]::IndexOf(@($log | ForEach-Object { $_ -replace "`r", "" }), "What went wrong:")
-          if ($i -ge 0) { $lines = $log[$i..([Math]::Min($i + 60, $log.Count - 1))] } else { $lines = $log | Select-Object -Last 80 }
-          $msg = ($lines -join "`n") -replace '%', '%25' -replace "`r", '' -replace "`n", '%0A'
-          if ($msg.Length -gt 6000) { $msg = $msg.Substring(0, 6000) }
+          $log = if (Test-Path gradle-build.log) { @(Get-Content gradle-build.log | ForEach-Object { $_ -replace "`r", "" }) } else { @("no gradle log") }
+          $hits = @($log | Select-String -Pattern 'Exception|Caused by|What went wrong|Could not|^e: |FAILED|Error' | Select-Object -First 25 | ForEach-Object { $_.Line })
+          $lines = @("== key lines ==") + $hits + @("== first lines ==") + ($log | Select-Object -First 25)
+          $msg = ($lines -join "`n") -replace '%', '%25' -replace "`n", '%0A'
+          if ($msg.Length -gt 8000) { $msg = $msg.Substring(0, 8000) }
           Write-Output "::error title=Gradle failure::$msg"
 
       - name: Gradle log
